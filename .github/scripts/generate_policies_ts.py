@@ -297,11 +297,11 @@ export const RISK_LEVELS: RiskLevel[] = ['Critical', 'High', 'Medium', 'Low'];
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(ts_content, encoding='utf-8')
 
-    print(f'\n{\'=\'*60}')
+    print(f'\n{"=" * 60}')
     print(f'  Policies generated : {len(objects)}')
     print(f'  Skipped (empty)    : {skipped}')
     print(f'  Output             : {out_path}')
-    print(f'{\'=\'*60}\n')
+    print(f'{"=" * 60}\n')
     print(f'✅ policies.ts written successfully.')
 
 
