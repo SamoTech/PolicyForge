@@ -35,13 +35,17 @@ PolicyForge is an open-source intelligence platform for **Microsoft Group Policy
 
 > 🌐 **Live Web UI:** [ms-gpo.vercel.app](https://ms-gpo.vercel.app) — Search policies, filter by risk level & category, view MITRE ATT&CK mappings, registry paths, PowerShell commands, and Intune OMA-URIs in one place.
 
+<p align="center">
+  <img src="assets/policyforge-demo.gif" alt="PolicyForge Demo — Policy Search, Baseline Exporter & Windows Audit Tool" width="900"/>
+</p>
+
 ---
 
 ## 🔥 Features
 
 | Feature | Status |
 |---|---|
-| 80+ policies indexed with context, impact & use cases | ✅ Live |
+| 207 policies indexed with context, impact & use cases | ✅ Live |
 | MITRE ATT&CK mapping for every security policy | ✅ Live |
 | GPO → Intune OMA-URI translations | ✅ Live |
 | Registry ↔ PowerShell reference | ✅ Live |
