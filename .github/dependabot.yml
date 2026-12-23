@@ -23,3 +23,17 @@ updates:
     labels:
       - "dependencies"
       - "python"
+
+  - package-ecosystem: "npm"
+    directory: "/dashboards/web-ui"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "web-ui"
+    groups:
+      web-ui-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+

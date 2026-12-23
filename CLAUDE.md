@@ -142,3 +142,15 @@ cd web && npm run build
 - Do **not** use a `risk_level` that doesn't match the `risk_emoji` (🔴 = Critical/High, 🟠 = Medium, 🟢 = Low)
 - Do **not** invent MITRE technique IDs — verify at [attack.mitre.org](https://attack.mitre.org)
 - Do **not** add policies to `policies/server/` or `policies/windows/` until those categories are formally launched
+
+---
+
+## Dependency & Tooling Hygiene
+
+Always keep used frameworks, dependencies, and CI tooling up to date to avoid security vulnerabilities and stale-version build errors:
+
+- Before finishing changes in `dashboards/web-ui/`, check `npm audit --audit-level=moderate` and `npm outdated`, applying non-breaking updates (and security overrides where needed) before shipping.
+- Keep `.github/dependabot.yml` covering all active ecosystems (`github-actions`, `pip` under `automation/`, and `npm` under `dashboards/web-ui`).
+- Keep GitHub Actions versions pinned to current maintained majors (`actions/checkout`, `actions/setup-python`, `actions/setup-node`, `actions/upload-artifact`).
+- Keep shared dashboard types in `dashboards/web-ui/src/lib/policy-types.ts` separate from auto-generated `src/lib/policies.ts`.
+
