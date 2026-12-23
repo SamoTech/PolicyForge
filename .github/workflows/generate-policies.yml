@@ -1,6 +1,7 @@
 name: ⚙️ Generate policies.ts
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
     paths:
@@ -9,12 +10,15 @@ on:
 
 jobs:
   generate:
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 30
     name: Generate policies.ts from Markdown files
     runs-on: ubuntu-latest
 
     permissions:
       contents: write
       pull-requests: write
+      actions: write
       checks: read
       statuses: read
 
@@ -78,7 +82,8 @@ jobs:
           # A mergeable PR alone does not prove that CI passed.
           # Never approve, bypass branch rules, or merge an untested revision.
           repo="repos/$GITHUB_REPOSITORY"
-          for delay in 5 10 15 20 30 40 60 60; do
+          gh api -X POST "$repo/actions/workflows/verify-generated-policies.yml/dispatches" -f ref="$branch"
+          for delay in 5 10 15 20 30 40 $(printf "60 %.0s" {1..20}); do
             sleep "$delay"
             current=$(gh api "$repo/pulls/$pr")
             jq -e --arg h "$head" --arg b "$base" --arg p "$parent" '
@@ -88,7 +93,7 @@ jobs:
             jq -e '.mergeable==true and .mergeable_state=="clean"' <<<"$current" >/dev/null || continue
             gh api "$repo/commits/$head/check-runs?per_page=100" | jq -e --arg h "$head" '
               .total_count>0 and .total_count==(.check_runs|length) and
-              any(.check_runs[]; .app.slug=="github-actions") and
+              any(.check_runs[]; .app.slug=="github-actions" and .name=="Verify policy output") and
               all(.check_runs[]; .head_sha==$h and .status=="completed" and .conclusion=="success")
             ' >/dev/null || continue
             gh api "$repo/commits/$head/status?per_page=100" | jq -e --arg h "$head" '
