@@ -29,3 +29,5 @@ Thumbs.db
 
 # ADMX parser output (local testing)
 output/
+
+validation-report.json
