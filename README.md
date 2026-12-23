@@ -255,3 +255,13 @@ MIT License — see [LICENSE](LICENSE) for details.
   <a href="https://ms-gpo.vercel.app">🌐 Try the Live Web UI</a> &nbsp;·&nbsp;
   <a href="https://github.com/SamoTech/PolicyForge">⭐ Star this repo if it helps you</a>
 </p>
+
+## Windows Audit Tool
+
+Read-only PowerShell check of your PC against PolicyForge's registry-based policies (score + HTML/CSV report):
+
+```powershell
+irm https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1 | iex
+```
+
+Also see the [guide](https://ms-gpo.vercel.app/guide/), [FAQ](https://ms-gpo.vercel.app/faq/) and the author's portfolio: https://ossama-hashim.web.app

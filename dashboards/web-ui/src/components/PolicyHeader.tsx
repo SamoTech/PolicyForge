@@ -131,6 +131,13 @@ export default function PolicyHeader({
           </span>
         </button>
 
+        <nav className="pf-header-links" aria-label="Site">
+          <a href="/tool/">Windows Tool</a>
+          <a href="/guide/">Guide</a>
+          <a href="/about/">About</a>
+          <a href="https://ossama-hashim.web.app" target="_blank" rel="noopener noreferrer">Portfolio</a>
+        </nav>
+
         <a
           className="pf-gh-link"
           href="https://github.com/SamoTech/PolicyForge"
