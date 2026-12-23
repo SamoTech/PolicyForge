@@ -7,6 +7,7 @@ array at dashboards/web-ui/src/lib/policies.ts.
 Usage:
   python .github/scripts/generate_policies_ts.py
 """
+import json
 import re
 import os
 import sys
@@ -165,7 +166,7 @@ def extract_compliance(content: str) -> list:
     ]
     found = []
     for pat in patterns:
-        for m in re.finditer(pat, content):
+        for m in re.finditer(pat, content.replace('\n', '|').replace('\r', '|')):
             val = m.group(0).strip().rstrip('.')
             if val not in found and len(val) < 60:
                 found.append(val)
@@ -200,7 +201,7 @@ def policy_to_ts(filepath: Path) -> str | None:
     if not content.strip():
         return None
 
-    pid         = escape_ts(extract_id(content, filepath.name))
+    pid         = extract_id(content, filepath.name)
     name        = escape_ts(extract_name(content, filepath))
     category    = escape_ts(derive_category(filepath))
     risk        = extract_risk(content)
@@ -217,21 +218,18 @@ def policy_to_ts(filepath: Path) -> str | None:
     raw_parts = [pid, name, category] + mitre + [reg_path, reg_val, oma, desc]
     raw = escape_ts(' '.join(raw_parts)[:400])
 
-    mitre_ts    = ', '.join(f"'{t}'" for t in mitre) if mitre else ''
-    comply_ts   = ', '.join(f"'{escape_ts(c)}'" for c in compliance)
-
     return f"""  {{
-    id:             '{pid}',
+    id:             {json.dumps(pid)},
     name:           `{name}`,
     category:       '{category}',
     risk_level:     '{risk}',
-    mitre:          [{mitre_ts}],
+    mitre:          {json.dumps(mitre)},
     registry_path:  `{reg_path}`,
     registry_value: `{reg_val}`,
     oma_uri:        `{oma}`,
     powershell:     `{ps}`,
     description:    `{desc}`,
-    compliance:     [{comply_ts}],
+    compliance:     {json.dumps(compliance)},
     applies_to:     '{applies_to}',
     raw:            `{raw}`,
   }}"""

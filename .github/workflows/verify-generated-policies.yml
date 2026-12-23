@@ -19,6 +19,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - name: Confirm nonempty and reproducible policy output
         run: |
           set -euo pipefail
@@ -31,3 +34,4 @@ jobs:
           cp "$file" "$RUNNER_TEMP/policies.ts"
           python .github/scripts/generate_policies_ts.py
           cmp "$file" "$RUNNER_TEMP/policies.ts"
+          node --input-type=module -e "import {stripTypeScriptTypes} from 'node:module'; import {readFileSync} from 'node:fs'; process.stdout.write(stripTypeScriptTypes(readFileSync(process.argv[1],'utf8')))" "$file" | node --input-type=module --check
