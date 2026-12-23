@@ -10,7 +10,7 @@ on:
 
 jobs:
   generate:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.GENERATED_PR_MODE == 'enabled'
     timeout-minutes: 30
     name: Generate policies.ts from Markdown files
     runs-on: ubuntu-latest
@@ -39,7 +39,8 @@ jobs:
       - name: Check for changes
         id: diff
         run: |
-          git diff --quiet dashboards/web-ui/src/lib/policies.ts || echo "changed=true" >> $GITHUB_OUTPUT
+          git add -N -- exports/policies.ts
+          git diff --quiet exports/policies.ts || echo "changed=true" >> $GITHUB_OUTPUT
 
       - name: Publish validated policies through a pull request
         env:
@@ -48,16 +49,12 @@ jobs:
         run: |
           git config user.name  "PolicyForge Bot"
           git config user.email "bot@policyforge.dev"
-          grep -q "^    id:" dashboards/web-ui/src/lib/policies.ts
-          git add dashboards/web-ui/src/lib/policies.ts
+          grep -q "^    id:" exports/policies.ts
+          git add exports/policies.ts
           git commit -m "chore(auto): regenerate policies.ts from Markdown sources"
           python .github/scripts/generate_policies_ts.py
-          git diff --exit-code -- dashboards/web-ui/src/lib/policies.ts
-          if [[ "${{ vars.GENERATED_PR_MODE == 'enabled' }}" != true ]]; then
-            git push
-            exit 0
-          fi
-          set -- main dashboards/web-ui/src/lib/policies.ts
+          git diff --exit-code -- exports/policies.ts
+          set -- main exports/policies.ts
           set -euo pipefail
           base=$1
           shift
@@ -67,7 +64,7 @@ jobs:
           # The generator must supply exactly one new commit and an explicit path list.
           [[ "$(git rev-list --parents -n1 HEAD)" == "$head $parent" ]] || exit 3
           [[ -n "$*" ]] || exit 4
-          [[ "$(git diff --name-only "$parent" "$head")" == "dashboards/web-ui/src/lib/policies.ts" ]] || {
+          [[ "$(git diff --name-only "$parent" "$head")" == "exports/policies.ts" ]] || {
             echo 'Unexpected changes outside generated paths'; exit 5;
           }
           if git diff --quiet "$parent" "$head"; then exit 0; fi

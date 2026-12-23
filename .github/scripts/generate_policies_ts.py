@@ -2,7 +2,7 @@
 """PolicyForge — Auto-generator: policies/**/*.md → policies.ts
 
 Parses every Markdown policy file and emits a fully typed TypeScript
-array at dashboards/web-ui/src/lib/policies.ts.
+array at exports/policies.ts.
 
 Usage:
   python .github/scripts/generate_policies_ts.py
@@ -291,7 +291,7 @@ export const CATEGORIES = [...new Set(
 export const RISK_LEVELS: RiskLevel[] = ['Critical', 'High', 'Medium', 'Low'];
 """
 
-    out_path = Path('dashboards/web-ui/src/lib/policies.ts')
+    out_path = Path('exports/policies.ts')
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(ts_content, encoding='utf-8')
 
