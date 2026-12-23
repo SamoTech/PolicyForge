@@ -1,12 +1,8 @@
-// Server Component — fetches all policies from GitHub at request time.
-import { fetchAllPolicies, getCategories } from '@/lib/github';
-import PolicyList from '@/components/PolicyList';
-
-export const revalidate = 300; // ISR: rebuild page cache every 5 minutes
+// Server Component — loads all policies locally at build time (with GitHub API fallback).
+import { fetchAllPolicies } from '@/lib/github';
+import Dashboard from '@/components/Dashboard';
 
 export default async function Home() {
-  const policies   = await fetchAllPolicies();
-  const categories = await getCategories(policies);
-
-  return <PolicyList policies={policies} categories={categories} />;
+  const policies = await fetchAllPolicies();
+  return <Dashboard policies={policies} />;
 }

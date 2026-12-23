@@ -1,52 +1,64 @@
-import { RISK_LEVELS, type Policy } from '@/lib/policies';
+'use client';
 
-const RISK_COLORS: Record<string, string> = {
-  Critical: 'var(--critical)',
-  High:     'var(--high)',
-  Medium:   'var(--medium)',
-  Low:      'var(--low)',
-};
+import { RISK_LEVELS, type RiskLevel } from '@/lib/policies';
+import { RISK_DOT_COLOR } from './RiskBadge';
+
+interface StatsBarProps {
+  total: number;
+  shown: number;
+  riskCounts: Record<RiskLevel, number>;
+  selectedRisks: RiskLevel[];
+  onToggleRisk: (risk: RiskLevel) => void;
+  hasFilters: boolean;
+  onClearFilters: () => void;
+}
 
 export default function StatsBar({
-  policies,
+  total,
   shown,
-}: {
-  policies: Policy[];
-  shown:    number;
-}) {
-  const total  = policies.length;
-  const counts = RISK_LEVELS.map(r => ({
-    r, count: policies.filter(p => p.risk_level === r).length,
-  }));
-
+  riskCounts,
+  selectedRisks,
+  onToggleRisk,
+  hasFilters,
+  onClearFilters,
+}: StatsBarProps) {
   return (
-    <div style={{ borderBottom:'1px solid var(--border)', background:'var(--surface)' }}>
-      <div style={{
-        maxWidth:1200, margin:'0 auto',
-        padding:'var(--space-3) var(--space-6)',
-        display:'flex', alignItems:'center', gap:'var(--space-6)',
-        flexWrap:'wrap',
-      }}>
-        <span style={{ fontSize:'var(--text-xs)', color:'var(--text-muted)' }}>
-          <strong style={{ color:'var(--text)', fontVariantNumeric:'tabular-nums' }}>{shown}</strong>
-          {shown !== total && (
-            <span> of <strong style={{ color:'var(--text)' }}>{total}</strong></span>
-          )} policies
-        </span>
+    <div className="pf-stats" role="region" aria-label="Policy summary">
+      <span className="pf-stats-total">
+        <strong>{shown}</strong>
+        {shown !== total && <> of <strong>{total}</strong></>} policies
+      </span>
 
-        <div style={{ display:'flex', gap:'var(--space-4)', flexWrap:'wrap' }}>
-          {counts.map(({ r, count }) => (
-            <span key={r} style={{ display:'flex', alignItems:'center', gap:6, fontSize:'var(--text-xs)', color:'var(--text-muted)' }}>
-              <span style={{ width:7, height:7, borderRadius:'50%', background:RISK_COLORS[r], display:'inline-block', flexShrink:0 }} />
-              {r}
-              <strong style={{ color:'var(--text)', fontVariantNumeric:'tabular-nums' }}>{count}</strong>
-            </span>
-          ))}
-        </div>
+      <div className="pf-risk-chips">
+        {RISK_LEVELS.map((risk) => (
+          <button
+            key={risk}
+            type="button"
+            className="pf-risk-chip"
+            aria-pressed={selectedRisks.includes(risk)}
+            onClick={() => onToggleRisk(risk)}
+          >
+            <span
+              className="pf-risk-dot"
+              style={{ background: RISK_DOT_COLOR[risk] }}
+              aria-hidden="true"
+            />
+            <span>{risk}</span>
+            <strong style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {riskCounts[risk] ?? 0}
+            </strong>
+          </button>
+        ))}
+      </div>
 
-        <span style={{ marginLeft:'auto', fontSize:'var(--text-xs)', color:'var(--text-faint)' }}>
-          Live · GitHub API · MIT License
-        </span>
+      <div className="pf-stats-meta">
+        {hasFilters ? (
+          <button type="button" className="pf-clear-btn" onClick={onClearFilters}>
+            Clear filters
+          </button>
+        ) : (
+          <span>Windows 10/11 · Server · Edge · Office · MIT License</span>
+        )}
       </div>
     </div>
   );

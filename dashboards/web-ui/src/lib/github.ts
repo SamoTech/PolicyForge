@@ -1,48 +1,15 @@
 // Server-only — never import this in 'use client' components.
-import type { Policy, RiskLevel } from './policies';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import type { Policy } from './policies';
+import { parsePolicyMarkdown } from './parser';
 
-const OWNER  = 'SamoTech';
-const REPO   = 'PolicyForge';
+const OWNER = 'SamoTech';
+const REPO = 'PolicyForge';
 const BRANCH = 'main';
-const BASE   = `https://api.github.com/repos/${OWNER}/${REPO}/contents`;
+const BASE = `https://api.github.com/repos/${OWNER}/${REPO}/contents`;
+const HTML_BASE = `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}`;
 
-// ── Category maps ────────────────────────────────────────────────────────────
-const TOP_CAT: Record<string, string> = {
-  edge:     'Microsoft Edge',
-  defender: 'Microsoft Defender',
-  office:   'Microsoft Office',
-  server:   'Windows Server',
-  windows:  'Windows Security',
-};
-
-const SUB_CAT: Record<string, string> = {
-  'account-policies':       'Account Policies',
-  'applocker':              'AppLocker',
-  'asr':                    'Attack Surface Reduction',
-  'audit':                  'Audit Policy',
-  'bitlocker':              'BitLocker',
-  'credentials':            'Credential Protection',
-  'defender':               'Microsoft Defender',
-  'firewall':               'Windows Firewall',
-  'local-security-options': 'Local Security Options',
-  'network':                'Network Security',
-  'printing':               'Print Security',
-  'privacy':                'Privacy',
-  'security':               'Security Settings',
-  'smb':                    'SMB Security',
-  'update':                 'Windows Update',
-  'user-rights':            'User Rights Assignment',
-  'wdac':                   'WDAC',
-};
-
-const RISK_EMOJI: Record<string, RiskLevel> = {
-  '\u{1F534}': 'Critical',
-  '\u{1F7E0}': 'High',
-  '\u{1F7E1}': 'Medium',
-  '\u{1F7E2}': 'Low',
-};
-
-// ── GitHub API helpers ───────────────────────────────────────────────────────
 const ghHeaders = (): HeadersInit => ({
   Accept: 'application/vnd.github+json',
   'X-GitHub-Api-Version': '2022-11-28',
@@ -59,11 +26,64 @@ interface GhEntry {
   html_url: string;
 }
 
-async function listDir(path: string): Promise<GhEntry[]> {
-  const url = `${BASE}/${path}?ref=${BRANCH}`;
+async function collectLocalMdFiles(dir: string, relBase = 'policies'): Promise<Array<{ absPath: string; relPath: string; name: string }>> {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const results: Array<{ absPath: string; relPath: string; name: string }> = [];
+
+  for (const entry of entries) {
+    const absPath = path.join(dir, entry.name);
+    const relPath = `${relBase}/${entry.name}`;
+    if (entry.isDirectory()) {
+      const nested = await collectLocalMdFiles(absPath, relPath);
+      results.push(...nested);
+    } else if (
+      entry.isFile() &&
+      entry.name.endsWith('.md') &&
+      entry.name !== 'README.md' &&
+      entry.name !== '_TEMPLATE.md'
+    ) {
+      results.push({ absPath, relPath, name: entry.name });
+    }
+  }
+
+  return results;
+}
+
+async function fetchLocalPolicies(): Promise<Policy[] | null> {
+  const candidates = [
+    path.resolve(process.cwd(), '../../policies'),
+    path.resolve(process.cwd(), 'policies'),
+  ];
+
+  for (const root of candidates) {
+    try {
+      const files = await collectLocalMdFiles(root);
+      if (files.length === 0) continue;
+
+      const parsed = await Promise.all(
+        files.map(async (f) => {
+          const content = await readFile(f.absPath, 'utf-8');
+          const sourceUrl = `${HTML_BASE}/${f.relPath}`;
+          return parsePolicyMarkdown(content, f.relPath, f.name, sourceUrl);
+        }),
+      );
+
+      return parsed
+        .filter((p): p is Policy => p !== null)
+        .sort((a, b) => a.id.localeCompare(b.id));
+    } catch {
+      // Directory missing or unreadable; try next candidate or GitHub API fallback.
+    }
+  }
+
+  return null;
+}
+
+async function listDir(dirPath: string): Promise<GhEntry[]> {
+  const url = `${BASE}/${dirPath}?ref=${BRANCH}`;
   const res = await fetch(url, {
     headers: ghHeaders(),
-    next: { revalidate: 300 }, // ISR: re-fetch every 5 min
+    next: { revalidate: 300 },
   });
   if (!res.ok) return [];
   return res.json();
@@ -75,15 +95,13 @@ async function fetchRaw(downloadUrl: string): Promise<string> {
   return res.text();
 }
 
-// ── Collect all .md file entries under policies/ ─────────────────────────────
-async function collectMdFiles(path: string): Promise<GhEntry[]> {
-  const entries = await listDir(path);
+async function collectGhMdFiles(dirPath: string): Promise<GhEntry[]> {
+  const entries = await listDir(dirPath);
   const files: GhEntry[] = [];
   await Promise.all(
     entries.map(async (e) => {
       if (e.type === 'dir') {
-        const nested = await collectMdFiles(e.path);
-        files.push(...nested);
+        files.push(...(await collectGhMdFiles(e.path)));
       } else if (
         e.type === 'file' &&
         e.name.endsWith('.md') &&
@@ -97,161 +115,20 @@ async function collectMdFiles(path: string): Promise<GhEntry[]> {
   return files;
 }
 
-// ── Parsing helpers ──────────────────────────────────────────────────────────
-function extractSection(content: string, heading: string): string {
-  const re = new RegExp(
-    `##\\s+${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\n([\\s\\S]*?)(?=\\n##\\s|\\Z)`,
-    'i',
-  );
-  return content.match(re)?.[1]?.trim() ?? '';
-}
-
-function extractCodeBlock(section: string): string {
-  return section.match(/```[\w]*\n([\s\S]*?)```/)?.[1]?.trim() ?? section.trim();
-}
-
-function extractId(content: string, filename: string): string {
-  const m = content.match(/\*\*ID:\*\*\s*([A-Z0-9\-]+)/);
-  if (m) return m[1].trim();
-  const stem = filename.replace(/\.md$/, '');
-  const parts = stem.split('-');
-  const idParts: string[] = [];
-  for (const p of parts) {
-    idParts.push(p);
-    if (/^\d{3}$/.test(p)) break;
-  }
-  return idParts.join('-').toUpperCase();
-}
-
-function extractName(content: string, filename: string): string {
-  const m = content.match(/^#\s+(?:[A-Z0-9\-]+\s+—\s+)?(.+)$/m);
-  if (m) return m[1].trim();
-  const stem = filename.replace(/\.md$/, '');
-  const parts = stem.split('-');
-  const nameParts: string[] = [];
-  let skip = true;
-  for (const p of parts) {
-    if (skip && (p === p.toUpperCase() || /^\d+$/.test(p))) continue;
-    skip = false;
-    nameParts.push(p.charAt(0).toUpperCase() + p.slice(1));
-  }
-  return nameParts.length ? nameParts.join(' ') : stem;
-}
-
-function extractRisk(content: string): RiskLevel {
-  for (const [emoji, level] of Object.entries(RISK_EMOJI)) {
-    if (content.includes(emoji)) return level;
-  }
-  const m = content.match(/\*\*Risk Level:\*\*\s*[🔴🟠🟡🟢]?\s*(Critical|High|Medium|Low)/i);
-  return (m?.[1] as RiskLevel) ?? 'Medium';
-}
-
-function extractMitre(content: string): string[] {
-  return [...new Set(content.match(/T\d{4}(?:\.\d{3})?/g) ?? [])];
-}
-
-function extractRegistryPath(content: string): string {
-  const sec = extractSection(content, 'Registry');
-  return sec.match(/(HK(?:LM|CU|EY_[A-Z_]+)\\[^\n`]+)/)?.[1]?.trim() ?? '';
-}
-
-function extractRegistryValue(content: string): string {
-  const sec = extractSection(content, 'Registry');
-  const code = extractCodeBlock(sec);
-  const lines = code.split('\n').filter(l => l.includes('=') && !l.trim().startsWith('HK'));
-  return lines.slice(0, 4).join('\n');
-}
-
-function extractOmaUri(content: string): string {
-  return (
-    content.match(/`(\.\/Device\/Vendor\/MSFT[^`]+)`/)?.[1]?.trim() ??
-    content.match(/(\.\/Device\/Vendor\/MSFT[^\n]+)/)?.[1]?.trim() ??
-    'No direct OMA-URI'
-  );
-}
-
-function extractPowershell(content: string): string {
-  return extractCodeBlock(extractSection(content, 'PowerShell'));
-}
-
-function extractDescription(content: string): string {
-  const sec = extractSection(content, 'Description');
-  const clean = sec.replace(/###.*/g, '').trim();
-  return clean.split(/\n\n/).find(p => p.trim()) ?? '';
-}
-
-function extractCompliance(content: string): string[] {
-  const patterns = [
-    /CIS[\w\s\.\-]*?\d[\w\.\-]*/g,
-    /DISA STIG[\w\s\.\-]*/g,
-    /NIST[\s\w\.\-]+/g,
-    /GDPR[\s\w\.\-]+/g,
-    /CISA[\s\w\.\-]+/g,
-    /MS Security Baseline/g,
-    /PCI[\-\s]DSS/g,
-  ];
-  const found: string[] = [];
-  for (const re of patterns) {
-    for (const m of content.matchAll(re)) {
-      const v = m[0].trim().replace(/\.$/, '');
-      if (!found.includes(v) && v.length < 60) found.push(v);
-    }
-  }
-  return found.slice(0, 6);
-}
-
-function deriveCategory(filePath: string): string {
-  // filePath like: policies/edge/EDGE-001.md
-  //            or: policies/windows/firewall/WIN-xxx.md
-  const parts = filePath.split('/');
-  const top = parts[1];
-  if (top === 'windows' && parts.length >= 4) {
-    return SUB_CAT[parts[2]] ?? 'Windows Security';
-  }
-  return TOP_CAT[top] ?? 'Windows Security';
-}
-
-// ── Main export ───────────────────────────────────────────────────────────────
 export async function fetchAllPolicies(): Promise<Policy[]> {
-  const mdFiles = await collectMdFiles('policies');
+  // Prefer local repository markdown files during static export builds (avoids GitHub API rate limits)
+  const local = await fetchLocalPolicies();
+  if (local && local.length > 0) {
+    return local;
+  }
 
+  // Fallback to GitHub Contents API if deployed without the parent repo directory
+  const mdFiles = await collectGhMdFiles('policies');
   const policies = await Promise.all(
     mdFiles.map(async (entry): Promise<Policy | null> => {
       if (!entry.download_url) return null;
       const content = await fetchRaw(entry.download_url);
-      if (!content.trim()) return null;
-
-      const id          = extractId(content, entry.name);
-      const name        = extractName(content, entry.name);
-      const category    = deriveCategory(entry.path);
-      const risk_level  = extractRisk(content);
-      const mitre       = extractMitre(content);
-      const reg_path    = extractRegistryPath(content);
-      const reg_val     = extractRegistryValue(content);
-      const oma         = extractOmaUri(content);
-      const ps          = extractPowershell(content);
-      const description = extractDescription(content);
-      const compliance  = extractCompliance(content);
-      const raw         = [id, name, category, ...mitre, reg_path, oma, description]
-        .join(' ')
-        .slice(0, 400);
-
-      return {
-        id,
-        name,
-        category,
-        risk_level,
-        mitre,
-        registry_path:  reg_path,
-        registry_value: reg_val,
-        oma_uri:        oma,
-        powershell:     ps,
-        description,
-        compliance,
-        applies_to:     'Windows 10+ / Server 2016+',
-        raw,
-        source_url:     entry.html_url,
-      };
+      return parsePolicyMarkdown(content, entry.path, entry.name, entry.html_url);
     }),
   );
 
@@ -261,5 +138,5 @@ export async function fetchAllPolicies(): Promise<Policy[]> {
 }
 
 export async function getCategories(policies: Policy[]): Promise<string[]> {
-  return [...new Set(policies.map(p => p.category))].sort();
+  return [...new Set(policies.map((p) => p.category))].sort();
 }
