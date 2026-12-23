@@ -25,8 +25,9 @@ jobs:
       - name: Confirm nonempty and reproducible policy output
         run: |
           set -euo pipefail
-          file=dashboards/web-ui/src/lib/policies.ts
+          file=exports/policies.ts
           python .github/scripts/generate_policies_ts.py
+          git diff --exit-code -- dashboards/web-ui/src/lib/policies.ts
           grep -q '^    id:' "$file"
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             git diff --exit-code -- "$file"
