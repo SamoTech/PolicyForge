@@ -1,13 +1,14 @@
 # PolicyForge Dashboard
 
-Search 140+ Windows security policies, registry paths, PowerShell commands, and Intune OMA-URIs.
+Search 207 Windows security policies, registry paths, PowerShell commands, and Intune OMA-URIs.
 
 ## Stack
 
 - **Next.js 15** (App Router, static export)
+- **React 19** — interactive client-side dashboard & baseline builder
 - **Fuse.js** — client-side fuzzy search, no backend needed
-- **GitHub Raw** — policies fetched from the PolicyForge repo at build time (ISR: hourly)
-- **Vercel** — one-click deploy, static site
+- **Local-first loader** — parses `policies/**/*.md` at build time (zero rate-limit failures), with GitHub API fallback
+- **Vercel** — one-click deploy, static site + Analytics
 
 ## Development
 
@@ -26,15 +27,16 @@ Or push to GitHub — Vercel auto-deploys on every commit.
 
 | Variable | Purpose |
 |---|---|
-| `GITHUB_TOKEN` | Increases GitHub API rate limit from 60 → 5000 req/hr |
+| `GITHUB_TOKEN` | Increases GitHub API rate limit from 60 → 5000 req/hr (only used for fallback) |
 
 ## Features
 
-- Full-text search across ID, name, registry keys, OMA-URIs
-- Filter by risk level (Critical / High / Medium / Low)
-- Filter by category (Security, BitLocker, ASR, Defender…)
-- One-click copy for registry path, OMA-URI, PowerShell
-- Policy detail modal with full markdown source
-- MITRE ATT&CK links
-- Light / dark mode (system-aware + manual toggle)
+- Full-text fuzzy search across ID, name, category, registry keys, OMA-URIs, and MITRE IDs
+- Filter by risk level (`Critical` / `High` / `Medium` / `Low`), category, Intune OMA-URI, and MITRE ATT&CK coverage
+- Sort by risk level, policy ID, or name; switch between Grid and List views
+- **Baseline Basket & Exporter** — select multiple policies and download ready-to-run `.ps1`, `.reg`, or Intune `.csv` bundles
+- Native accessible `<dialog>` modal with tabs for **PowerShell**, **Verify** (when present), **Registry**, **Intune OMA-URI**, and **GPO Path**
+- One-click copy for snippets, policy IDs, and shareable deep links (`?policy=DEF-001`)
+- System-aware light / dark mode toggle (with FOUC prevention)
 - Keyboard shortcut: `/` to focus search, `Esc` to close modal
+

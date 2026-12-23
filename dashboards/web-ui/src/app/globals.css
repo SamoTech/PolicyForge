@@ -591,6 +591,46 @@ pre {
   transform: translateY(-2px);
 }
 
+.pf-card-selected,
+.pf-row-selected {
+  border-color: var(--primary-border);
+  background: light-dark(rgba(0, 120, 212, 0.03), rgba(40, 153, 245, 0.06));
+}
+
+.pf-card-body-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  flex: 1;
+}
+
+.pf-basket-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.pf-basket-btn:hover {
+  border-color: var(--primary-border);
+  color: var(--primary-text);
+}
+
+.pf-basket-btn.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
 .pf-card-top {
   display: flex;
   align-items: center;
@@ -685,17 +725,25 @@ pre {
 
 .pf-list-row {
   width: 100%;
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1.8fr) minmax(0, 1fr) 92px 88px;
+  display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 11px 16px;
-  text-align: left;
+  gap: 12px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   transition: background var(--transition);
 }
 
-.pf-list-row .pf-risk-badge {
+.pf-list-row-btn {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1.8fr) minmax(0, 1fr) 92px 88px;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+
+.pf-list-row-btn .pf-risk-badge {
   justify-self: start;
 }
 
@@ -1030,11 +1078,128 @@ dialog.pf-dialog::backdrop {
 
 /* ── Responsive ── */
 @media (max-width: 900px) {
-  .pf-list-row {
-    grid-template-columns: 96px minmax(0, 1fr) 84px;
+  .pf-list-row-btn {
+    grid-template-columns: 92px minmax(0, 1fr) 82px;
   }
   .pf-list-col-hide-md {
     display: none;
+  }
+}
+
+/* ── Baseline Basket Floating Bar & Exporter ── */
+.pf-basket-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 14px 10px 18px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  max-width: calc(100vw - 24px);
+}
+
+.pf-basket-bar-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.pf-basket-bar-info svg {
+  color: var(--primary-text);
+  flex-shrink: 0;
+}
+
+.pf-export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.pf-export-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 12px;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.pf-export-card:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.pf-export-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pf-export-card > span {
+  color: var(--text-secondary);
+}
+
+.pf-export-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.pf-staging-note {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  line-height: 1.5;
+}
+
+.pf-basket-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.pf-basket-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.pf-basket-item:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 640px) {
+  .pf-basket-bar {
+    width: calc(100vw - 24px);
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .pf-basket-bar-info {
+    font-size: 12px;
   }
 }
 

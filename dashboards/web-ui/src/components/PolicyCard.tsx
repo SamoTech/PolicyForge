@@ -1,32 +1,55 @@
 'use client';
 
+import { Check, Plus } from 'lucide-react';
 import { hasDirectOmaUri, type Policy } from '@/lib/policy-types';
 import RiskBadge from './RiskBadge';
 
 interface PolicyCardProps {
   policy: Policy;
   onOpen: (policy: Policy) => void;
+  selected?: boolean;
+  onToggleSelect?: (id: string) => void;
 }
 
-export default function PolicyCard({ policy, onOpen }: PolicyCardProps) {
+export default function PolicyCard({
+  policy,
+  onOpen,
+  selected = false,
+  onToggleSelect,
+}: PolicyCardProps) {
   const hasOma = hasDirectOmaUri(policy.oma_uri);
 
   return (
-    <button
-      type="button"
-      className="pf-card"
-      onClick={() => onOpen(policy)}
-    >
+    <article className={`pf-card${selected ? ' pf-card-selected' : ''}`}>
       <div className="pf-card-top">
         <span className="pf-policy-id">{policy.id}</span>
-        <RiskBadge risk={policy.risk_level} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <RiskBadge risk={policy.risk_level} />
+          {onToggleSelect && (
+            <button
+              type="button"
+              className={`pf-basket-btn${selected ? ' is-selected' : ''}`}
+              aria-pressed={selected}
+              aria-label={selected ? `Remove ${policy.id} from baseline` : `Add ${policy.id} to baseline`}
+              title={selected ? 'In baseline basket' : 'Add to baseline basket'}
+              onClick={() => onToggleSelect(policy.id)}
+            >
+              {selected ? <Check size={13} strokeWidth={2.5} /> : <Plus size={13} strokeWidth={2.3} />}
+            </button>
+          )}
+        </div>
       </div>
 
-      <h3 className="pf-card-title">{policy.name}</h3>
-
-      <p className="pf-card-desc">
-        {policy.description || 'Open policy details for Group Policy path, registry configuration, and PowerShell enforcement commands.'}
-      </p>
+      <button
+        type="button"
+        className="pf-card-body-btn"
+        onClick={() => onOpen(policy)}
+      >
+        <h3 className="pf-card-title">{policy.name}</h3>
+        <p className="pf-card-desc">
+          {policy.description || 'Open policy details for Group Policy path, registry configuration, and PowerShell enforcement commands.'}
+        </p>
+      </button>
 
       <div className="pf-card-footer">
         <span className="pf-cat-pill" title={policy.category}>
@@ -51,6 +74,6 @@ export default function PolicyCard({ policy, onOpen }: PolicyCardProps) {
           )}
         </div>
       </div>
-    </button>
+    </article>
   );
 }

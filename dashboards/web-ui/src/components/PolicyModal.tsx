@@ -1,25 +1,37 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, ExternalLink, X } from 'lucide-react';
+import { Check, Copy, ExternalLink, Link2, Plus, X } from 'lucide-react';
 import { hasDirectOmaUri, type Policy } from '@/lib/policy-types';
+import { splitPowerShell } from '@/lib/exporter';
 import RiskBadge from './RiskBadge';
 
-type TabKey = 'powershell' | 'registry' | 'intune' | 'path';
+type TabKey = 'powershell' | 'verify' | 'registry' | 'intune' | 'path';
 
 interface PolicyModalProps {
   policy: Policy;
   onClose: () => void;
+  selected?: boolean;
+  onToggleSelect?: (id: string) => void;
 }
 
-export default function PolicyModal({ policy, onClose }: PolicyModalProps) {
+export default function PolicyModal({
+  policy,
+  onClose,
+  selected = false,
+  onToggleSelect,
+}: PolicyModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const tabs = useMemo(() => {
     const items: Array<{ key: TabKey; label: string; content: string }> = [];
     if (policy.powershell) {
-      items.push({ key: 'powershell', label: 'PowerShell', content: policy.powershell });
+      const { enforce, verify } = splitPowerShell(policy.powershell);
+      items.push({ key: 'powershell', label: verify ? 'Enforce (PS1)' : 'PowerShell', content: enforce });
+      if (verify) {
+        items.push({ key: 'verify', label: 'Verify (Audit)', content: verify });
+      }
     }
     if (policy.registry_path || policy.registry_value) {
       const regText = [policy.registry_path, policy.registry_value].filter(Boolean).join('\n');
@@ -47,7 +59,6 @@ export default function PolicyModal({ policy, onClose }: PolicyModalProps) {
     setActiveTab(tabs[0].key);
   }, [policy.id, tabs]);
 
-  // Open native modal dialog & attach light-dismiss fallback for browsers lacking closedby
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -61,7 +72,6 @@ export default function PolicyModal({ policy, onClose }: PolicyModalProps) {
     };
     dialog.addEventListener('close', handleClose);
 
-    // Fallback light dismiss when HTMLDialogElement.prototype.closedBy is unsupported
     let cleanupFallback = () => {};
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       const outside = (e: PointerEvent) => {
@@ -106,6 +116,11 @@ export default function PolicyModal({ policy, onClose }: PolicyModalProps) {
       // Clipboard API may be blocked in restricted contexts
     }
   };
+
+  const shareUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}?policy=${encodeURIComponent(policy.id)}`
+      : `https://ms-gpo.vercel.app/?policy=${encodeURIComponent(policy.id)}`;
 
   return (
     <dialog
@@ -235,18 +250,44 @@ export default function PolicyModal({ policy, onClose }: PolicyModalProps) {
             </button>
           </div>
         </div>
+
+        <p className="pf-staging-note">
+          Always test policy changes in a staging OU or pilot ring before deploying to production endpoints.
+        </p>
       </div>
 
-      <div className="pf-dialog-footer">
-        <button
-          type="button"
-          className="pf-secondary-btn"
-          onClick={() => handleCopy(policy.id, 'id')}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', fontSize: 12.5 }}
-        >
-          {copiedKey === 'id' ? <Check size={13} /> : <Copy size={13} />}
-          {copiedKey === 'id' ? 'ID Copied' : `Copy ${policy.id}`}
-        </button>
+      <div className="pf-dialog-footer" style={{ flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {onToggleSelect && (
+            <button
+              type="button"
+              className="pf-secondary-btn"
+              onClick={() => onToggleSelect(policy.id)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 12px',
+                fontSize: 12.5,
+                borderColor: selected ? 'var(--primary-border)' : undefined,
+                color: selected ? 'var(--primary-text)' : undefined,
+                background: selected ? 'var(--primary-soft)' : undefined,
+              }}
+            >
+              {selected ? <Check size={13} /> : <Plus size={13} />}
+              {selected ? 'In Baseline' : 'Add to Baseline'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="pf-secondary-btn"
+            onClick={() => handleCopy(shareUrl, 'link')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', fontSize: 12.5 }}
+          >
+            {copiedKey === 'link' ? <Check size={13} /> : <Link2 size={13} />}
+            {copiedKey === 'link' ? 'Link Copied' : 'Copy Link'}
+          </button>
+        </div>
 
         <a
           href={policy.source_url}

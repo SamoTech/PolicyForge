@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Fuse from 'fuse.js';
-import { Search, X } from 'lucide-react';
+import { PackageCheck, Search, X } from 'lucide-react';
 import {
   hasDirectOmaUri,
   RISK_ORDER,
@@ -15,10 +15,12 @@ import StatsBar from './StatsBar';
 import PolicyCard from './PolicyCard';
 import PolicyRow from './PolicyRow';
 import PolicyModal from './PolicyModal';
+import BaselineDrawer from './BaselineDrawer';
 
 type SortKey = 'risk' | 'id' | 'name';
 
 const PAGE_SIZE = 48;
+const BASKET_KEY = 'policyforge-baseline-ids';
 
 export default function Dashboard({ policies }: { policies: Policy[] }) {
   const [query, setQuery] = useState('');
@@ -30,9 +32,49 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [selectedPolicy, setSelectedPolicy] = useState<Policy | null>(null);
+  const [basketIds, setBasketIds] = useState<string[]>([]);
+  const [basketOpen, setBasketOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  // Restore baseline basket from localStorage once on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(BASKET_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const validSet = new Set(policies.map((p) => p.id));
+        setBasketIds(parsed.filter((id): id is string => typeof id === 'string' && validSet.has(id)));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [policies]);
+
+  useEffect(() => {
+    try {
+      if (basketIds.length > 0) {
+        localStorage.setItem(BASKET_KEY, JSON.stringify(basketIds));
+      } else {
+        localStorage.removeItem(BASKET_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [basketIds]);
+
+  const toggleBasket = useCallback((id: string) => {
+    setBasketIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }, []);
+
+  const basketPolicies = useMemo(() => {
+    const map = new Map(policies.map((p) => [p.id, p]));
+    return basketIds.map((id) => map.get(id)).filter((p): p is Policy => Boolean(p));
+  }, [basketIds, policies]);
 
   // Sync sidebar open state with viewport breakpoint (SSR-safe)
   useEffect(() => {
@@ -88,15 +130,14 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
         e.preventDefault();
         searchRef.current?.focus();
       }
-      if (e.key === 'Escape' && isMobile && navOpen && !selectedPolicy) {
+      if (e.key === 'Escape' && isMobile && navOpen && !selectedPolicy && !basketOpen) {
         setNavOpen(false);
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [isMobile, navOpen, selectedPolicy]);
+  }, [isMobile, navOpen, selectedPolicy, basketOpen]);
 
-  // Two-state system-aware color-scheme toggle (keeps <meta name="color-scheme"> in sync)
   const toggleTheme = useCallback(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
     if (!meta) return;
@@ -119,12 +160,10 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
     }
   }, []);
 
-  // Reset pagination when filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
   }, [query, selectedRisks, selectedCategories, onlyIntune, onlyMitre, sortBy]);
 
-  // Build category facets with counts
   const categories = useMemo(() => {
     const map = new Map<string, number>();
     for (const p of policies) {
@@ -281,7 +320,7 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
           mitreCount={mitreCount}
         />
 
-        <main className="pf-main">
+        <main className="pf-main" style={{ paddingBottom: basketIds.length > 0 ? 96 : undefined }}>
           <div className="pf-toolbar">
             <div>
               <h1 className="pf-toolbar-title">
@@ -292,7 +331,7 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
               <p className="pf-toolbar-sub">
                 {query.trim()
                   ? `Ranked by fuzzy relevance for "${query.trim()}"`
-                  : 'Group Policy baselines, registry paths, PowerShell enforcement & Intune OMA-URIs'}
+                  : 'Click + on any policy to build and export a .ps1, .reg, or Intune CSV baseline'}
               </p>
             </div>
 
@@ -379,20 +418,35 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
           ) : viewMode === 'grid' ? (
             <div className="pf-grid">
               {visibleResults.map((policy) => (
-                <PolicyCard key={policy.id} policy={policy} onOpen={setSelectedPolicy} />
+                <PolicyCard
+                  key={policy.id}
+                  policy={policy}
+                  onOpen={setSelectedPolicy}
+                  selected={basketIds.includes(policy.id)}
+                  onToggleSelect={toggleBasket}
+                />
               ))}
             </div>
           ) : (
             <div className="pf-list-wrap" role="region" aria-label="Policies table">
               <div className="pf-list-row pf-list-head" aria-hidden="true">
-                <span>ID</span>
-                <span>Policy</span>
-                <span className="pf-list-col-hide-md">Category</span>
-                <span className="pf-list-col-hide-md">Intune</span>
-                <span>Risk</span>
+                <span />
+                <div className="pf-list-row-btn" style={{ pointerEvents: 'none' }}>
+                  <span>ID</span>
+                  <span>Policy</span>
+                  <span className="pf-list-col-hide-md">Category</span>
+                  <span className="pf-list-col-hide-md">Intune</span>
+                  <span>Risk</span>
+                </div>
               </div>
               {visibleResults.map((policy) => (
-                <PolicyRow key={policy.id} policy={policy} onOpen={setSelectedPolicy} />
+                <PolicyRow
+                  key={policy.id}
+                  policy={policy}
+                  onOpen={setSelectedPolicy}
+                  selected={basketIds.includes(policy.id)}
+                  onToggleSelect={toggleBasket}
+                />
               ))}
             </div>
           )}
@@ -411,8 +465,51 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
         </main>
       </div>
 
+      {basketIds.length > 0 && (
+        <div className="pf-basket-bar" role="region" aria-label="Baseline basket">
+          <div className="pf-basket-bar-info">
+            <PackageCheck size={18} />
+            <span>
+              <strong>{basketIds.length}</strong> {basketIds.length === 1 ? 'policy' : 'policies'} selected for export
+            </span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              className="pf-secondary-btn"
+              onClick={() => setBasketIds([])}
+              style={{ padding: '6px 12px', fontSize: 12.5 }}
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              className="pf-primary-btn"
+              onClick={() => setBasketOpen(true)}
+              style={{ padding: '7px 14px', fontSize: 12.5 }}
+            >
+              Export Baseline
+            </button>
+          </div>
+        </div>
+      )}
+
       {selectedPolicy && (
-        <PolicyModal policy={selectedPolicy} onClose={() => setSelectedPolicy(null)} />
+        <PolicyModal
+          policy={selectedPolicy}
+          onClose={() => setSelectedPolicy(null)}
+          selected={basketIds.includes(selectedPolicy.id)}
+          onToggleSelect={toggleBasket}
+        />
+      )}
+
+      {basketOpen && (
+        <BaselineDrawer
+          policies={basketPolicies}
+          onClose={() => setBasketOpen(false)}
+          onRemove={toggleBasket}
+          onClear={() => setBasketIds([])}
+        />
       )}
     </div>
   );

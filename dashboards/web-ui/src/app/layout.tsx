@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/react';
 import './globals.css';
 
 const inter = Inter({
@@ -15,14 +16,32 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://ms-gpo.vercel.app'),
   title: 'PolicyForge — Windows Security Policy Intelligence',
   description:
-    'Search 200+ Windows security baselines with Group Policy paths, registry keys, PowerShell scripts, Intune OMA-URIs, compliance mappings, and MITRE ATT&CK techniques.',
+    'Search 207 Windows security baselines with Group Policy paths, registry keys, PowerShell scripts, Intune OMA-URIs, compliance mappings, and MITRE ATT&CK techniques. Export ready-to-run .ps1, .reg, and Intune CSV baselines.',
   openGraph: {
     title: 'PolicyForge — Windows Security Policy Intelligence',
     description:
-      'Search 200+ Windows security baselines with registry paths, PowerShell, Intune OMA-URIs, and MITRE ATT&CK mapping.',
+      'Search 207 Windows security baselines and export ready-to-run PowerShell, Registry, and Intune OMA-URI baselines.',
+    url: 'https://ms-gpo.vercel.app',
+    siteName: 'PolicyForge',
     type: 'website',
+    images: [
+      {
+        url: '/og-image.jpg',
+        width: 1280,
+        height: 720,
+        alt: 'PolicyForge — 207 Windows Security Policies for GPO, PowerShell, Intune, and MITRE ATT&CK',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'PolicyForge — Windows Security Policy Intelligence',
+    description:
+      'Search 207 Windows security baselines and export ready-to-run PowerShell, Registry, and Intune OMA-URI baselines.',
+    images: ['/og-image.jpg'],
   },
   icons: {
     icon: '/favicon.svg',
@@ -38,7 +57,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="color-scheme" content="light dark" />
         <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
