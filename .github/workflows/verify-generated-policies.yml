@@ -1,0 +1,33 @@
+name: Verify generated policies
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-generated-policies.yml'
+      - '.github/workflows/generate-policies.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify policy output
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Confirm nonempty and reproducible policy output
+        run: |
+          set -euo pipefail
+          file=dashboards/web-ui/src/lib/policies.ts
+          python .github/scripts/generate_policies_ts.py
+          grep -q '^    id:' "$file"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            git diff --exit-code -- "$file"
+          fi
+          cp "$file" "$RUNNER_TEMP/policies.ts"
+          python .github/scripts/generate_policies_ts.py
+          cmp "$file" "$RUNNER_TEMP/policies.ts"
