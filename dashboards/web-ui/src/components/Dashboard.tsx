@@ -8,7 +8,7 @@ import {
   RISK_ORDER,
   type Policy,
   type RiskLevel,
-} from '@/lib/policies';
+} from '@/lib/policy-types';
 import PolicyHeader from './PolicyHeader';
 import PolicySidebar from './PolicySidebar';
 import StatsBar from './StatsBar';

@@ -1,6 +1,6 @@
 'use client';
 
-import { hasDirectOmaUri, type Policy } from '@/lib/policies';
+import { hasDirectOmaUri, type Policy } from '@/lib/policy-types';
 import RiskBadge from './RiskBadge';
 
 interface PolicyCardProps {

@@ -1,7 +1,7 @@
 // Server-only — never import this in 'use client' components.
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { Policy } from './policies';
+import type { Policy } from './policy-types';
 import { parsePolicyMarkdown } from './parser';
 
 const OWNER = 'SamoTech';

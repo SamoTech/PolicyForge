@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, X } from 'lucide-react';
-import { hasDirectOmaUri, type Policy } from '@/lib/policies';
+import { hasDirectOmaUri, type Policy } from '@/lib/policy-types';
 import RiskBadge from './RiskBadge';
 
 type TabKey = 'powershell' | 'registry' | 'intune' | 'path';

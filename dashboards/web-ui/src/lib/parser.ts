@@ -1,5 +1,5 @@
 import matter from 'gray-matter';
-import type { Policy, RiskLevel } from './policies';
+import type { Policy, RiskLevel } from './policy-types';
 
 const TOP_CAT: Record<string, string> = {
   edge: 'Microsoft Edge',

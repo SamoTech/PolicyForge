@@ -1,4 +1,4 @@
-import type { RiskLevel } from '@/lib/policies';
+import type { RiskLevel } from '@/lib/policy-types';
 
 export const RISK_DOT_COLOR: Record<RiskLevel, string> = {
   Critical: 'var(--risk-critical-dot)',

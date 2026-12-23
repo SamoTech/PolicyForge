@@ -1,6 +1,6 @@
 'use client';
 
-import { RISK_LEVELS, type RiskLevel } from '@/lib/policies';
+import { RISK_LEVELS, type RiskLevel } from '@/lib/policy-types';
 import { RISK_DOT_COLOR } from './RiskBadge';
 import { ShieldCheck, X } from 'lucide-react';
 
