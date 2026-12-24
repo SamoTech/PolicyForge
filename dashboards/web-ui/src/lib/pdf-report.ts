@@ -77,13 +77,13 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
   const metricsX = MARGIN + 130;
   drawText('Summary Breakdown', metricsX, y - 22, 11, 'F2', [15, 23, 42], 40);
   drawText(
-    `Total checks: ${result.totalChecks}    Compliant: ${result.compliantCount}    Non-compliant: ${result.nonCompliantCount}    Missing: ${result.missingCount}`,
+    `Total: ${result.totalChecks}  |  Compliant: ${result.compliantCount}  |  Non-compliant: ${result.nonCompliantCount}  |  Missing: ${result.missingCount}`,
     metricsX,
     y - 40,
     9.5,
     'F1',
     [51, 65, 85],
-    86,
+    96,
   );
 
   // Progress bar
@@ -98,7 +98,7 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
     if (okW > 0) drawRect(barX, barY, okW, barH, [16, 185, 129]);
     if (badW > 0) drawRect(barX + okW, barY, badW, barH, [220, 38, 38]);
   }
-  drawText('Green: Compliant   Red: Non-Compliant   Gray: Missing/Not Configured', barX, barY - 12, 7.5, 'F1', [100, 116, 139], 80);
+  drawText('Green: Compliant  |  Red: Non-Compliant  |  Gray: Missing/Not Configured', barX, barY - 12, 7.5, 'F1', [100, 116, 139], 96);
 
   // 3. Top 10 Gaps by Risk
   y = y - boxH - 26;
@@ -110,7 +110,7 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
     12.5,
     'F2',
     [15, 23, 42],
-    75,
+    80,
   );
   y -= 14;
 
@@ -118,10 +118,10 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
   const tblW = PAGE_W - MARGIN * 2;
   drawRect(MARGIN, y - 18, tblW, 18, [15, 23, 42]);
   drawText('Risk', MARGIN + 6, y - 12, 8.5, 'F2', [255, 255, 255], 12);
-  drawText('Policy ID', MARGIN + 58, y - 12, 8.5, 'F2', [255, 255, 255], 16);
-  drawText('Policy & Setting', MARGIN + 132, y - 12, 8.5, 'F2', [255, 255, 255], 45);
-  drawText('Status', MARGIN + 356, y - 12, 8.5, 'F2', [255, 255, 255], 16);
-  drawText('Expected / Actual', MARGIN + 422, y - 12, 8.5, 'F2', [255, 255, 255], 24);
+  drawText('Policy ID', MARGIN + 52, y - 12, 8.5, 'F2', [255, 255, 255], 20);
+  drawText('Policy & Setting', MARGIN + 150, y - 12, 8.5, 'F2', [255, 255, 255], 45);
+  drawText('Status', MARGIN + 362, y - 12, 8.5, 'F2', [255, 255, 255], 16);
+  drawText('Expected / Actual', MARGIN + 424, y - 12, 8.5, 'F2', [255, 255, 255], 24);
   y -= 18;
 
   const rowH = 30;
@@ -144,12 +144,12 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
               : [22, 163, 74];
 
       drawText(f.check.risk, MARGIN + 6, y - 12, 8.5, 'F2', riskColor, 10);
-      drawText(f.check.policyId, MARGIN + 58, y - 12, 8.5, 'F2', [0, 90, 158], 16);
-      drawText(f.check.policyName, MARGIN + 132, y - 12, 8.5, 'F2', [15, 23, 42], 42);
-      drawText(f.check.valueName, MARGIN + 132, y - 23, 7.5, 'F1', [100, 116, 139], 44);
+      drawText(f.check.policyId, MARGIN + 52, y - 12, 8.2, 'F2', [0, 90, 158], 18);
+      drawText(f.check.policyName, MARGIN + 150, y - 12, 8.5, 'F2', [15, 23, 42], 39);
+      drawText(f.check.valueName, MARGIN + 150, y - 23, 7.5, 'F1', [100, 116, 139], 42);
       drawText(
         f.status === 'NonCompliant' ? 'Different' : 'Missing',
-        MARGIN + 356,
+        MARGIN + 362,
         y - 12,
         8.5,
         'F1',
@@ -158,7 +158,7 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
       );
       drawText(
         `Exp: ${f.check.expected}`,
-        MARGIN + 422,
+        MARGIN + 424,
         y - 12,
         7.5,
         'F1',
@@ -167,7 +167,7 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
       );
       drawText(
         `Act: ${f.actual ?? 'Not set'}`,
-        MARGIN + 422,
+        MARGIN + 424,
         y - 23,
         7.5,
         'F1',
@@ -186,11 +186,11 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
   const highCount = result.findings.filter((f) => f.check.risk === 'High').length;
   const actions = [
     `1. Prioritize remediation for ${critCount} Critical and ${highCount} High gaps listed above first.`,
-    '2. Build a custom .ps1, .reg, or Intune CSV baseline at https://ms-gpo.vercel.app and pilot on a test OU.',
+    '2. Export a .ps1, .reg, LGPO.txt, or Intune CSV baseline at https://ms-gpo.vercel.app and pilot in a test OU.',
     '3. Re-run PolicyForge-Audit.ps1 (https://ms-gpo.vercel.app/tool/) after rollout to verify score improvement.',
   ];
   actions.forEach((line, i) => {
-    drawText(line, MARGIN, actionsTop - 18 - i * 16, 9, 'F1', [51, 65, 85], 96);
+    drawText(line, MARGIN, actionsTop - 18 - i * 16, 8.8, 'F1', [51, 65, 85], 125);
   });
 
   // 5. Footer (owner contact + disclaimer)
@@ -203,7 +203,7 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
     8,
     'F2',
     [15, 23, 42],
-    105,
+    120,
   );
   drawText(
     'Ossama Hashim  |  Email: ossam.hashim@gmail.com  |  Portfolio: https://ossama-hashim.web.app',
@@ -212,16 +212,16 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
     8,
     'F1',
     [0, 90, 158],
-    105,
+    120,
   );
   drawText(
-    'Generated locally in your browser (no data uploaded). Test in a pilot ring before production. Not affiliated with Microsoft.',
+    'Generated locally in your browser (nothing uploaded). Test in a pilot ring before production. Not affiliated with Microsoft.',
     MARGIN,
     footerY - 21,
     7.5,
     'F1',
     [100, 116, 139],
-    115,
+    140,
   );
 
   // Assemble minimal valid PDF 1.4 document (1 page, Helvetica + Helvetica-Bold)
