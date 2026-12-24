@@ -60,9 +60,33 @@ export default function Dashboard({ initialCards, initialStats }: DashboardProps
   const [selectedPolicyId, setSelectedPolicyId] = useState<string | null>(null);
   const [basketIds, setBasketIds] = useState<string[]>([]);
   const [basketOpen, setBasketOpen] = useState(false);
+  const [basketCompact, setBasketCompact] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  // Collapse the floating basket bar into a compact pill when scrolling up
+  useEffect(() => {
+    if (basketIds.length === 0) {
+      setBasketCompact(false);
+      return;
+    }
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+      if (atBottom || y < 60) {
+        setBasketCompact(false);
+      } else if (y < lastY - 8) {
+        setBasketCompact(true);
+      } else if (y > lastY + 8) {
+        setBasketCompact(false);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [basketIds.length]);
 
   // Fetch full 207-policy JSON after first paint so initial HTML stays < 150 KB
   useEffect(() => {
@@ -581,31 +605,54 @@ export default function Dashboard({ initialCards, initialStats }: DashboardProps
       </div>
 
       {basketIds.length > 0 && (
-        <div className="pf-basket-bar" role="region" aria-label="Baseline basket">
-          <div className="pf-basket-bar-info">
-            <PackageCheck size={18} />
-            <span>
-              <strong>{basketIds.length}</strong> {basketIds.length === 1 ? 'policy' : 'policies'} selected for export
-            </span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div
+          className={`pf-basket-bar${basketCompact ? ' is-compact' : ''}`}
+          role="region"
+          aria-label="Baseline basket"
+        >
+          {basketCompact ? (
             <button
               type="button"
-              className="pf-secondary-btn"
-              onClick={() => setBasketIds([])}
-              style={{ padding: '6px 12px', fontSize: 12.5 }}
+              className="pf-basket-pill-btn"
+              onClick={() => {
+                setBasketCompact(false);
+                setBasketOpen(true);
+              }}
+              aria-label={`Open baseline exporter (${basketIds.length} selected)`}
             >
-              Clear
+              <PackageCheck size={16} aria-hidden="true" />
+              <span>
+                <strong>{basketIds.length}</strong> selected · Export
+              </span>
             </button>
-            <button
-              type="button"
-              className="pf-primary-btn"
-              onClick={() => setBasketOpen(true)}
-              style={{ padding: '7px 14px', fontSize: 12.5 }}
-            >
-              Export Baseline
-            </button>
-          </div>
+          ) : (
+            <>
+              <div className="pf-basket-bar-info">
+                <PackageCheck size={18} aria-hidden="true" />
+                <span>
+                  <strong>{basketIds.length}</strong> {basketIds.length === 1 ? 'policy' : 'policies'} selected
+                </span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <button
+                  type="button"
+                  className="pf-secondary-btn"
+                  onClick={() => setBasketIds([])}
+                  style={{ padding: '6px 12px', fontSize: 12.5, minHeight: 38 }}
+                >
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  className="pf-primary-btn"
+                  onClick={() => setBasketOpen(true)}
+                  style={{ padding: '7px 14px', fontSize: 12.5, minHeight: 38 }}
+                >
+                  Export Baseline
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
 
