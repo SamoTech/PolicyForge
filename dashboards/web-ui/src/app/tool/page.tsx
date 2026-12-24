@@ -2,45 +2,91 @@ import type { Metadata } from 'next';
 import SiteChrome from '@/components/SiteChrome';
 import CopyBlock from '@/components/CopyBlock';
 import { fetchAllPolicies } from '@/lib/github';
-import { extractAuditChecks } from '@/lib/audit';
+import {
+  AUDIT_RELEASE_TAG,
+  AUDIT_TOOL_VERSION,
+  computeAuditSha256,
+  extractAuditChecks,
+  generateAuditScript,
+} from '@/lib/audit';
 
 export const metadata: Metadata = {
   title: 'Windows Audit Tool — PolicyForge',
-  description: 'Read-only PowerShell tool that scores your Windows PC against the PolicyForge security baseline. No install, no changes, no data leaves your machine.',
+  description:
+    'Read-only PowerShell tool that checks your Windows PC against 55 PolicyForge policies (106 registry checks). Download, verify SHA256, and inspect before running.',
   alternates: { canonical: '/tool/' },
 };
 
 export default async function ToolPage() {
-  const checks = extractAuditChecks(await fetchAllPolicies());
+  const policies = await fetchAllPolicies();
+  const checks = extractAuditChecks(policies);
   const policyCount = new Set(checks.map((c) => c.id)).size;
+  const script = generateAuditScript(policies);
+  const sha256 = computeAuditSha256(script);
   const url = 'https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1';
+  const releaseUrl = `https://github.com/SamoTech/PolicyForge/releases/tag/${AUDIT_RELEASE_TAG}`;
+
   return (
     <SiteChrome
-      title="PolicyForge Audit for Windows"
-      lead={`Check this PC against ${policyCount} PolicyForge policies (${checks.length} registry checks) in about 10 seconds. Read-only: it never changes your system.`}
+      title={`PolicyForge Audit for Windows (v${AUDIT_TOOL_VERSION})`}
+      lead={`Checks ${policyCount} policies (${checks.length} registry checks) out of ${policies.length} documented policies in about 10 seconds. Strictly read-only: it never changes your system.`}
     >
+      <p className="pf-staging-note" style={{ marginBottom: 18 }}>
+        <strong>Coverage:</strong> {policyCount} of {policies.length} documented policies ({checks.length} registry checks). Policies without a direct registry mapping (such as <code>secedit</code> security templates) are excluded from automated checks.
+      </p>
+
       <section>
-        <h2>Run it now</h2>
-        <p>Open <strong>Windows PowerShell</strong> (admin is optional, but gives full HKLM visibility) and paste:</p>
-        <CopyBlock text={`irm ${url} | iex`} />
-        <p>Prefer to read the script first? Download it, review it, then run it:</p>
-        <p><a className="pf-btn" href="/downloads/PolicyForge-Audit.ps1" download="PolicyForge-Audit.ps1">Download PolicyForge-Audit.ps1</a></p>
+        <h2>1. Download, verify, and read it first (recommended)</h2>
+        <p>Download the plain-text PowerShell script, check its SHA-256 hash, inspect the code, then run it locally:</p>
+        <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <a className="pf-btn" href="/downloads/PolicyForge-Audit.ps1" download="PolicyForge-Audit.ps1">
+            Download PolicyForge-Audit.ps1
+          </a>
+          <a
+            className="pf-secondary-btn"
+            href={releaseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: 'none', padding: '8px 14px', fontSize: 14 }}
+          >
+            GitHub Release ({AUDIT_RELEASE_TAG})
+          </a>
+        </p>
+
+        <div className="pf-meta-box" style={{ margin: '12px 0' }}>
+          <div className="pf-meta-label">SHA-256 (computed at build time from the exact served file)</div>
+          <code style={{ display: 'block', marginTop: 4, wordBreak: 'break-all', fontSize: '0.84rem' }} data-testid="audit-sha256">
+            {sha256}
+          </code>
+        </div>
+
+        <p>Verify the downloaded file and run it in <strong>Windows PowerShell</strong> (admin is optional, but gives full HKLM visibility):</p>
+        <CopyBlock text={`(Get-FileHash .\\PolicyForge-Audit.ps1 -Algorithm SHA256).Hash -eq '${sha256.toUpperCase()}'`} />
         <CopyBlock text={`powershell -ExecutionPolicy Bypass -File .\\PolicyForge-Audit.ps1`} />
       </section>
+
+      <section>
+        <h2>2. Or run directly (one-liner)</h2>
+        <p>
+          If you have already reviewed the script and prefer a one-liner, this runs the exact same file served above (identical SHA-256):
+        </p>
+        <CopyBlock text={`irm ${url} | iex`} />
+      </section>
+
       <section>
         <h2>What you get</h2>
         <ul>
           <li>A compliance score and a list of the top Critical/High gaps in the console.</li>
           <li>An HTML report and a CSV saved on your Desktop (open or share with your team).</li>
-          <li>Each row shows the policy ID, registry key, expected value and actual value, so you can fix it with the Baseline Exporter on the policies page.</li>
+          <li>Each row shows the policy ID, registry key, expected value and actual value, so you can fix gaps using the Baseline Exporter on the policies page.</li>
         </ul>
       </section>
+
       <section>
         <h2>Safety</h2>
         <ul>
-          <li><strong>Read-only</strong>: it only calls <code>Get-ItemProperty</code> on registry keys.</li>
-          <li><strong>Offline</strong>: nothing is uploaded; results stay on your PC.</li>
-          <li>Policies with no registry mapping (for example security-template-only settings) are not covered. Use the full exporter for those.</li>
+          <li><strong>Read-only</strong>: it only calls <code>Get-ItemProperty</code> on registry keys and never writes to the registry.</li>
+          <li><strong>Offline</strong>: nothing is uploaded; reports stay on your PC.</li>
           <li>Works on Windows 10/11 and Windows Server with Windows PowerShell 5.1 or PowerShell 7.</li>
         </ul>
       </section>

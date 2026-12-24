@@ -1,4 +1,8 @@
+import { createHash } from 'node:crypto';
 import type { Policy } from './policy-types';
+
+export const AUDIT_TOOL_VERSION = '1.1.0';
+export const AUDIT_RELEASE_TAG = `audit-v${AUDIT_TOOL_VERSION}`;
 
 export interface AuditCheck {
   id: string;
@@ -43,26 +47,31 @@ export function extractAuditChecks(policies: Policy[]): AuditCheck[] {
 
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
 
-/** Generate a read-only PowerShell audit script (Windows PowerShell 5.1+ / PowerShell 7). */
+/** Compute lowercase hex SHA-256 of the exact generated script bytes. */
+export function computeAuditSha256(script: string): string {
+  return createHash('sha256').update(script, 'utf8').digest('hex');
+}
+
+/** Generate a deterministic, read-only PowerShell audit script (Windows PowerShell 5.1+ / PowerShell 7). */
 export function generateAuditScript(policies: Policy[]): string {
   const checks = extractAuditChecks(policies);
   const rows = checks
     .map((c) => `  @(${q(c.id)}, ${q(c.name)}, ${q(c.risk)}, ${q(c.hive)}, ${q(c.value)}, ${q(c.type)}, ${q(c.expected)})`)
     .join(',\n');
-  const date = new Date().toISOString().slice(0, 10);
 
   return `<#
 .SYNOPSIS
-  PolicyForge Audit - READ-ONLY Windows security baseline check.
+  PolicyForge Audit v${AUDIT_TOOL_VERSION} - READ-ONLY Windows security baseline check.
 .DESCRIPTION
   Compares this PC's registry-based policy settings against ${new Set(checks.map((c) => c.id)).size} PolicyForge
-  policies (${checks.length} checks). Makes NO changes. Produces a console summary,
-  a CSV and an HTML report. Run as a normal user; run as Administrator for full HKLM visibility.
+  policies (${checks.length} checks) out of ${policies.length} documented policies. Makes NO changes.
+  Produces a console summary, a CSV and an HTML report. Run as a normal user; run as Administrator
+  for full HKLM visibility.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\\PolicyForge-Audit.ps1
   irm https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1 | iex
 .NOTES
-  Generated ${date} - https://ms-gpo.vercel.app - https://github.com/SamoTech/PolicyForge
+  Version ${AUDIT_TOOL_VERSION} - https://ms-gpo.vercel.app/tool/ - https://github.com/SamoTech/PolicyForge
 #>
 [CmdletBinding()]
 param(
