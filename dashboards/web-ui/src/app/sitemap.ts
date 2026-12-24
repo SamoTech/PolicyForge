@@ -16,11 +16,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 1,
     },
-    ...(['lookup', 'translate', 'compare', 'tool', 'guide', 'faq', 'about', 'privacy'] as const).map((slug) => ({
+    ...(['lookup', 'translate', 'compare', 'weekly', 'tool', 'guide', 'faq', 'about', 'privacy'] as const).map((slug) => ({
       url: `${SITE}/${slug}/`,
       lastModified: new Date('2026-12-24T00:00:00Z'),
-      changeFrequency: 'monthly' as const,
-      priority: slug === 'tool' || slug === 'lookup' || slug === 'translate' || slug === 'compare' ? 0.9 : 0.6,
+      changeFrequency: slug === 'weekly' ? ('weekly' as const) : ('monthly' as const),
+      priority: slug === 'tool' || slug === 'lookup' || slug === 'translate' || slug === 'compare' || slug === 'weekly' ? 0.9 : 0.6,
     })),
   ];
 

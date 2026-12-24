@@ -135,10 +135,10 @@ export default function PolicyHeader({
           <a href="/lookup/">Lookup</a>
           <a href="/translate/">Translate</a>
           <a href="/compare/">Compare</a>
-          <a href="/tool/">Windows Tool</a>
+          <a href="/weekly/">Weekly</a>
+          <a href="/tool/">Audit Tool</a>
           <a href="/guide/">Guide</a>
           <a href="/about/">About</a>
-          <a href="https://ossama-hashim.web.app" target="_blank" rel="noopener noreferrer">Portfolio</a>
         </nav>
 
         <a

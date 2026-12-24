@@ -1257,10 +1257,10 @@ dialog.pf-dialog::backdrop {
 .pf-copyblock code { background: none; padding: 0; }
 .pf-page-footer { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1rem 1.5rem; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--text-muted); }
 .pf-page-footer a { color: var(--primary-text); }
-.pf-header-links { display: none; gap: 0.9rem; font-size: 0.85rem; }
+.pf-header-links { display: none; gap: 0.72rem; font-size: 0.82rem; white-space: nowrap; }
 .pf-header-links a { color: var(--text-secondary); text-decoration: none; }
 .pf-header-links a:hover { color: var(--primary-text); }
-@media (min-width: 900px) { .pf-header-links { display: flex; } }
+@media (min-width: 1080px) { .pf-header-links { display: flex; } }
 
 /* ── P0-1: Unmappable controls, hover/focus tooltips, and export alerts ── */
 .pf-basket-btn.is-disabled,
