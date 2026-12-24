@@ -1685,3 +1685,55 @@ html {
   white-space: nowrap;
 }
 
+/* ── P2-5: Arabic RTL section ── */
+.pf-rtl {
+  direction: rtl;
+  text-align: right;
+  line-height: 1.75;
+}
+.pf-rtl .pf-page-main h1,
+.pf-rtl .pf-page-main h2 {
+  letter-spacing: 0;
+}
+.pf-rtl .pf-page-main ul {
+  padding-left: 0;
+  padding-right: 1.25rem;
+}
+.pf-ar-badge {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  vertical-align: middle;
+}
+.pf-ar-index {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.pf-ltr-snippet {
+  direction: ltr;
+  text-align: left;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.pf-ltr-snippet code {
+  background: none !important;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+.pf-rtl .pf-copyblock {
+  direction: ltr;
+  text-align: left;
+}
+
+

@@ -11,6 +11,7 @@ const NAV = [
   { href: '/guide/', label: 'Guide' },
   { href: '/faq/', label: 'FAQ' },
   { href: '/about/', label: 'About' },
+  { href: '/ar/', label: 'العربية' },
 ];
 
 export const PORTFOLIO_URL = 'https://ossama-hashim.web.app';

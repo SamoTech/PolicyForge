@@ -139,6 +139,7 @@ export default function PolicyHeader({
           <a href="/tool/">Audit Tool</a>
           <a href="/guide/">Guide</a>
           <a href="/about/">About</a>
+          <a href="/ar/" lang="ar">العربية</a>
         </nav>
 
         <a

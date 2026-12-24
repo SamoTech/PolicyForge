@@ -13,6 +13,7 @@ import {
   hasMachineMapping,
   NO_MAPPING_REASON,
 } from '@/lib/policy-types';
+import { ARABIC_TOP_20_IDS } from '@/lib/arabic';
 
 export const dynamicParams = false;
 
@@ -124,6 +125,16 @@ export default async function PolicyDetailPage({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <PolicyBaselineButton policyId={policy.id} canExport={canExport} />
+          {ARABIC_TOP_20_IDS.has(policy.id) && (
+            <Link
+              href={`/ar/policies/${encodeURIComponent(policy.id)}/`}
+              lang="ar"
+              className="pf-secondary-btn"
+              style={{ textDecoration: 'none', padding: '8px 12px', fontSize: 13 }}
+            >
+              عرض بالعربية
+            </Link>
+          )}
           <a
             href={policy.source_url}
             target="_blank"
