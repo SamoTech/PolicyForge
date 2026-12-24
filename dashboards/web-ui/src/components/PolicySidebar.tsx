@@ -132,6 +132,19 @@ export default function PolicySidebar({
             ))}
           </div>
         </section>
+
+        <section className="pf-sidebar-tools">
+          <h2 className="pf-nav-heading">Tools &amp; Pages</h2>
+          <div className="pf-nav-list">
+            <a className="pf-nav-item" href="/lookup/">Registry Lookup</a>
+            <a className="pf-nav-item" href="/translate/">Intune Translator</a>
+            <a className="pf-nav-item" href="/compare/">Config Compare</a>
+            <a className="pf-nav-item" href="/compliance/">Compliance Matrix</a>
+            <a className="pf-nav-item" href="/weekly/">Policy of the Week</a>
+            <a className="pf-nav-item" href="/tool/">Windows Audit Tool</a>
+            <a className="pf-nav-item" href="/ar/" lang="ar">المكتبة العربية (عربي)</a>
+          </div>
+        </section>
       </aside>
     </>
   );

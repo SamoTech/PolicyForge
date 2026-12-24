@@ -1,47 +1,59 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-
-const NAV = [
-  { href: '/', label: 'Policies' },
-  { href: '/lookup/', label: 'Lookup' },
-  { href: '/translate/', label: 'Translate' },
-  { href: '/compare/', label: 'Compare' },
-  { href: '/compliance/', label: 'Compliance' },
-  { href: '/weekly/', label: 'Weekly' },
-  { href: '/tool/', label: 'Windows Tool' },
-  { href: '/guide/', label: 'Guide' },
-  { href: '/faq/', label: 'FAQ' },
-  { href: '/about/', label: 'About' },
-  { href: '/ar/', label: 'العربية' },
-];
+import BrandLogo from './BrandLogo';
+import SiteNav from './SiteNav';
 
 export const PORTFOLIO_URL = 'https://ossama-hashim.web.app';
 export const REPO_URL = 'https://github.com/SamoTech/PolicyForge';
 
-export default function SiteChrome({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
+export default function SiteChrome({
+  title,
+  lead,
+  children,
+}: {
+  title: string;
+  lead?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="pf-page">
+      <a href="#main-content" className="pf-skip-link">
+        Skip to main content
+      </a>
       <header className="pf-page-header">
-        <Link href="/" className="pf-page-brand">PolicyForge</Link>
-        <nav aria-label="Primary" className="pf-page-nav">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href}>{n.label}</Link>
-          ))}
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
-        </nav>
+        <div className="pf-page-header-inner">
+          <Link href="/" className="pf-page-brand">
+            <BrandLogo size={20} />
+            <span>PolicyForge</span>
+          </Link>
+          <SiteNav locale="en" />
+        </div>
       </header>
-      <main className="pf-page-main">
-        <h1>{title}</h1>
-        {lead ? <p className="pf-page-lead">{lead}</p> : null}
+      <main id="main-content" className="pf-page-main">
+        <div className="pf-page-hero">
+          <h1>{title}</h1>
+          {lead ? <p className="pf-page-lead">{lead}</p> : null}
+        </div>
         {children}
       </main>
       <footer className="pf-page-footer">
-        <span>
-          Built by <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">Ossama Hashim</a> ·{' '}
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Open source (MIT)</a> ·{' '}
-          <Link href="/privacy/">Privacy</Link>
-        </span>
-        <span>Always test policies in a pilot ring before production. Not affiliated with Microsoft.</span>
+        <div className="pf-page-footer-inner">
+          <span>
+            Built by{' '}
+            <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
+              Ossama Hashim
+            </a>{' '}
+            ·{' '}
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
+              Open source (MIT)
+            </a>{' '}
+            · <Link href="/privacy/">Privacy</Link> ·{' '}
+            <Link href="/ar/" lang="ar">
+              العربية
+            </Link>
+          </span>
+          <span>Always test policies in a pilot ring before production. Not affiliated with Microsoft.</span>
+        </div>
       </footer>
     </div>
   );

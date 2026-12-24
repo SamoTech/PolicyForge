@@ -1,15 +1,17 @@
 'use client';
 
-import type { RefObject } from 'react';
+import { useId, type RefObject } from 'react';
+import Link from 'next/link';
 import {
+  ChevronDown,
   LayoutGrid,
   List,
   Menu,
-  Moon,
   Search,
-  Sun,
   X,
 } from 'lucide-react';
+import BrandLogo from './BrandLogo';
+import ThemeToggle from './ThemeToggle';
 
 interface PolicyHeaderProps {
   query: string;
@@ -23,6 +25,16 @@ interface PolicyHeaderProps {
   onResetHome: () => void;
 }
 
+const HOME_MORE_LINKS = [
+  { href: '/translate/', label: 'Intune Translator' },
+  { href: '/compliance/', label: 'Compliance Matrix' },
+  { href: '/weekly/', label: 'Policy of the Week' },
+  { href: '/guide/', label: 'Deployment Guide' },
+  { href: '/faq/', label: 'FAQ' },
+  { href: '/about/', label: 'About' },
+  { href: '/ar/', label: 'العربية', lang: 'ar' },
+];
+
 export default function PolicyHeader({
   query,
   onQueryChange,
@@ -34,6 +46,8 @@ export default function PolicyHeader({
   onToggleTheme,
   onResetHome,
 }: PolicyHeaderProps) {
+  const moreId = `pf-home-more-${useId().replace(/:/g, '')}`;
+
   return (
     <header className="pf-header">
       <button
@@ -52,12 +66,7 @@ export default function PolicyHeader({
         onClick={onResetHome}
         aria-label="PolicyForge home — reset filters"
       >
-        <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-          <rect width="10" height="10" rx="1.5" fill="#f25022" />
-          <rect x="12" width="10" height="10" rx="1.5" fill="#7fba00" />
-          <rect y="12" width="10" height="10" rx="1.5" fill="#00a4ef" />
-          <rect x="12" y="12" width="10" height="10" rx="1.5" fill="#ffb900" />
-        </svg>
+        <BrandLogo size={20} />
         <span>PolicyForge</span>
       </button>
 
@@ -72,7 +81,7 @@ export default function PolicyHeader({
           className="pf-search-input"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search policies, registry keys, OMA-URIs, MITRE IDs…"
+          placeholder="Search 207 policies, registry keys, OMA-URIs, MITRE IDs…"
           aria-label="Search policies"
         />
         {query ? (
@@ -93,6 +102,41 @@ export default function PolicyHeader({
       </div>
 
       <div className="pf-header-actions">
+        <nav className="pf-header-links" aria-label="Site">
+          <Link href="/lookup/" className="pf-nav-link">Lookup</Link>
+          <Link href="/compare/" className="pf-nav-link">Compare</Link>
+          <Link href="/tool/" className="pf-nav-link">Audit Tool</Link>
+          <div className="pf-popover-host">
+            <button
+              type="button"
+              className="pf-nav-link pf-nav-more-btn"
+              {...({ popovertarget: moreId, popovertargetaction: 'toggle' } as Record<string, string>)}
+              aria-controls={moreId}
+            >
+              <span>More</span>
+              <ChevronDown size={13} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <div
+              id={moreId}
+              className="pf-nav-popover"
+              {...({ popover: 'auto' } as Record<string, string>)}
+            >
+              <div className="pf-nav-popover-list">
+                {HOME_MORE_LINKS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    lang={item.lang}
+                    className="pf-nav-popover-link"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </nav>
+
         <div className="pf-view-toggle" role="group" aria-label="View layout">
           <button
             type="button"
@@ -116,32 +160,7 @@ export default function PolicyHeader({
           </button>
         </div>
 
-        <button
-          type="button"
-          className="pf-icon-btn"
-          onClick={onToggleTheme}
-          aria-label="Toggle color theme"
-          title="Toggle color theme"
-        >
-          <span className="pf-theme-icon-dark" aria-hidden="true">
-            <Sun size={16} strokeWidth={1.9} />
-          </span>
-          <span className="pf-theme-icon-light" aria-hidden="true">
-            <Moon size={16} strokeWidth={1.9} />
-          </span>
-        </button>
-
-        <nav className="pf-header-links" aria-label="Site">
-          <a href="/lookup/">Lookup</a>
-          <a href="/translate/">Translate</a>
-          <a href="/compare/">Compare</a>
-          <a href="/compliance/">Compliance</a>
-          <a href="/weekly/">Weekly</a>
-          <a href="/tool/">Audit Tool</a>
-          <a href="/guide/">Guide</a>
-          <a href="/about/">About</a>
-          <a href="/ar/" lang="ar">العربية</a>
-        </nav>
+        <ThemeToggle onToggle={onToggleTheme} />
 
         <a
           className="pf-gh-link"

@@ -427,6 +427,9 @@ export default function Dashboard({ initialCards, initialStats }: DashboardProps
 
   return (
     <div className="pf-shell">
+      <a href="#main-content" className="pf-skip-link">
+        Skip to policies
+      </a>
       <PolicyHeader
         query={query}
         onQueryChange={setQuery}
@@ -471,7 +474,7 @@ export default function Dashboard({ initialCards, initialStats }: DashboardProps
           mitreCount={mitreCount}
         />
 
-        <main className={`pf-main${basketIds.length > 0 ? ' has-basket' : ''}`}>
+        <main id="main-content" className={`pf-main${basketIds.length > 0 ? ' has-basket' : ''}`}>
           <div className="pf-toolbar">
             <div>
               <h1 className="pf-toolbar-title">
