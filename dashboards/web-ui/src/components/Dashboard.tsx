@@ -468,9 +468,17 @@ export default function Dashboard({ initialCards, initialStats }: DashboardProps
                   : `${shownCount} matching ${shownCount === 1 ? 'policy' : 'policies'}`}
               </h1>
               <p className="pf-toolbar-sub">
-                {query.trim()
-                  ? `Ranked by fuzzy relevance for "${query.trim()}"`
-                  : 'Click + on any policy to build and export a .ps1, .reg, or Intune CSV baseline'}
+                {query.trim() ? (
+                  `Ranked by fuzzy relevance for "${query.trim()}"`
+                ) : (
+                  <>
+                    {totalCount} policies documented —{' '}
+                    <a href="/tool/" style={{ color: 'var(--primary-text)', fontWeight: 500 }}>
+                      the free Windows audit checks {initialStats.auditPolicyCount} of them automatically
+                    </a>
+                    .
+                  </>
+                )}
               </p>
             </div>
 
