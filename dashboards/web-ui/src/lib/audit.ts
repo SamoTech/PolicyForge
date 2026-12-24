@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import type { Policy } from './policy-types';
 
-export const AUDIT_TOOL_VERSION = '1.1.0';
+export const AUDIT_TOOL_VERSION = '1.1.1';
 export const AUDIT_RELEASE_TAG = `audit-v${AUDIT_TOOL_VERSION}`;
+export const AUDIT_SCRIPT_GUID = '7c94b2d8-4a1f-4e6c-9b3a-8e2f5c1d7a04';
 
 export interface AuditCheck {
   id: string;
@@ -55,21 +56,46 @@ export function computeAuditSha256(script: string): string {
 /** Generate a deterministic, read-only PowerShell audit script (Windows PowerShell 5.1+ / PowerShell 7). */
 export function generateAuditScript(policies: Policy[]): string {
   const checks = extractAuditChecks(policies);
+  const policyCount = new Set(checks.map((c) => c.id)).size;
   const rows = checks
     .map((c) => `  @(${q(c.id)}, ${q(c.name)}, ${q(c.risk)}, ${q(c.hive)}, ${q(c.value)}, ${q(c.type)}, ${q(c.expected)})`)
     .join(',\n');
 
-  return `<#
+  return `<#PSScriptInfo
+
+.VERSION ${AUDIT_TOOL_VERSION}
+
+.GUID ${AUDIT_SCRIPT_GUID}
+
+.AUTHOR Ossama Hashim
+
+.COMPANYNAME SamoTech
+
+.COPYRIGHT (c) 2026 Ossama Hashim. Released under the MIT License.
+
+.TAGS Windows Security GPO GroupPolicy Audit Hardening Baseline ReadOnly PolicyForge
+
+.LICENSEURI https://github.com/SamoTech/PolicyForge/blob/main/LICENSE
+
+.PROJECTURI https://ms-gpo.vercel.app/tool/
+
+.RELEASENOTES
+v${AUDIT_TOOL_VERSION}: Published to PowerShell Gallery (Install-Script PolicyForge-Audit). Strictly read-only: checks ${policyCount} PolicyForge policies (${checks.length} registry checks) out of ${policies.length} documented policies.
+
+#>
+
+<#
 .SYNOPSIS
   PolicyForge Audit v${AUDIT_TOOL_VERSION} - READ-ONLY Windows security baseline check.
 .DESCRIPTION
-  Compares this PC's registry-based policy settings against ${new Set(checks.map((c) => c.id)).size} PolicyForge
+  Compares this PC's registry-based policy settings against ${policyCount} PolicyForge
   policies (${checks.length} checks) out of ${policies.length} documented policies. Makes NO changes.
   Produces a console summary, a CSV and an HTML report. Run as a normal user; run as Administrator
   for full HKLM visibility.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\\PolicyForge-Audit.ps1
-  irm https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1 | iex
+.EXAMPLE
+  Install-Script -Name PolicyForge-Audit -Scope CurrentUser; PolicyForge-Audit.ps1
 .NOTES
   Version ${AUDIT_TOOL_VERSION} - https://ms-gpo.vercel.app/tool/ - https://github.com/SamoTech/PolicyForge
 #>

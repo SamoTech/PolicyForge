@@ -67,7 +67,24 @@ export default async function ToolPage() {
       </section>
 
       <section>
-        <h2>2. Or run directly (one-liner)</h2>
+        <h2>2. Or install from PowerShell Gallery</h2>
+        <p>
+          Install the exact same read-only script from the official{' '}
+          <a
+            href="https://www.powershellgallery.com/packages/PolicyForge-Audit"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            PowerShell Gallery (PolicyForge-Audit)
+          </a>
+          :
+        </p>
+        <CopyBlock text="Install-Script -Name PolicyForge-Audit -Scope CurrentUser" />
+        <CopyBlock text="PolicyForge-Audit.ps1" />
+      </section>
+
+      <section>
+        <h2>3. Or run directly (one-liner)</h2>
         <p>
           If you have already reviewed the script and prefer a one-liner, this runs the exact same file served above (identical SHA-256):
         </p>

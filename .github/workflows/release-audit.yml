@@ -75,3 +75,34 @@ jobs:
           else
             gh release create "$TAG" "$FILE" --title "PolicyForge Audit v${VER}" --notes "$NOTES"
           fi
+
+      - name: Validate & Publish PolicyForge-Audit.ps1 to PowerShell Gallery
+        shell: pwsh
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $file = Join-Path $PWD 'dashboards/web-ui/out/downloads/PolicyForge-Audit.ps1'
+          Write-Host "Validating PSScriptInfo metadata for $file..."
+          $info = Test-ScriptFileInfo -Path $file
+          Write-Host "Validated: $($info.Name) v$($info.Version) (GUID: $($info.Guid))"
+
+          if ([string]::IsNullOrWhiteSpace($env:PSGALLERY_API_KEY)) {
+            Write-Host "PSGALLERY_API_KEY secret not set; skipping PowerShell Gallery publish."
+            exit 0
+          }
+
+          if (-not (Get-Command Publish-PSResource -ErrorAction SilentlyContinue)) {
+            Install-Module -Name Microsoft.PowerShell.PSResourceGet -Force -Scope CurrentUser -Repository PSGallery
+          }
+          Import-Module Microsoft.PowerShell.PSResourceGet -Force
+
+          $existing = Find-PSResource -Name 'PolicyForge-Audit' -Version "$($info.Version)" -Repository PSGallery -ErrorAction SilentlyContinue
+          if ($existing) {
+            Write-Host "PolicyForge-Audit v$($info.Version) is already published on PowerShell Gallery. Skipping."
+            exit 0
+          }
+
+          Publish-PSResource -Path $file -ApiKey $env:PSGALLERY_API_KEY -Repository PSGallery
+          Write-Host "Successfully published PolicyForge-Audit v$($info.Version) to PowerShell Gallery!"
+
