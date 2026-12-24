@@ -1,13 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Fuse from 'fuse.js';
+import dynamic from 'next/dynamic';
+import type Fuse from 'fuse.js';
 import { PackageCheck, Search, X } from 'lucide-react';
 import {
+  getPolicySummary,
   hasDirectOmaUri,
   hasMachineMapping,
   RISK_ORDER,
+  type InitialDashboardStats,
   type Policy,
+  type PolicyCardData,
   type RiskLevel,
 } from '@/lib/policy-types';
 import PolicyHeader from './PolicyHeader';
@@ -15,15 +19,36 @@ import PolicySidebar from './PolicySidebar';
 import StatsBar from './StatsBar';
 import PolicyCard from './PolicyCard';
 import PolicyRow from './PolicyRow';
-import PolicyModal from './PolicyModal';
-import BaselineDrawer from './BaselineDrawer';
+
+const PolicyModal = dynamic(() => import('./PolicyModal'), { ssr: false });
+const BaselineDrawer = dynamic(() => import('./BaselineDrawer'), { ssr: false });
 
 type SortKey = 'risk' | 'id' | 'name';
 
-const PAGE_SIZE = 48;
+const PAGE_SIZE = 40;
 const BASKET_KEY = 'policyforge-baseline-ids';
 
-export default function Dashboard({ policies }: { policies: Policy[] }) {
+interface DashboardProps {
+  initialCards: PolicyCardData[];
+  initialStats: InitialDashboardStats;
+}
+
+function toCardData(p: Policy): PolicyCardData {
+  return {
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    risk_level: p.risk_level,
+    mitre: p.mitre,
+    oma_uri: p.oma_uri,
+    summary: getPolicySummary(p),
+    can_export: hasMachineMapping(p),
+  };
+}
+
+export default function Dashboard({ initialCards, initialStats }: DashboardProps) {
+  const [fullPolicies, setFullPolicies] = useState<Policy[] | null>(null);
+  const [FuseCtor, setFuseCtor] = useState<typeof Fuse | null>(null);
   const [query, setQuery] = useState('');
   const [selectedRisks, setSelectedRisks] = useState<RiskLevel[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -32,27 +57,80 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
   const [sortBy, setSortBy] = useState<SortKey>('risk');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [selectedPolicy, setSelectedPolicy] = useState<Policy | null>(null);
+  const [selectedPolicyId, setSelectedPolicyId] = useState<string | null>(null);
   const [basketIds, setBasketIds] = useState<string[]>([]);
   const [basketOpen, setBasketOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // Restore baseline basket from localStorage once on mount
+  // Fetch full 207-policy JSON after first paint so initial HTML stays < 150 KB
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/data/policies.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Policy[] | null) => {
+        if (!cancelled && Array.isArray(data) && data.length > 0) {
+          setFullPolicies(data);
+        }
+      })
+      .catch(() => {
+        // Initial 40 cards remain usable if fetch fails offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Lazy-load Fuse.js once search is used (or right after full policies finish loading)
+  useEffect(() => {
+    if (FuseCtor) return;
+    if (!query.trim() && !fullPolicies) return;
+    let cancelled = false;
+    import('fuse.js').then((mod) => {
+      if (!cancelled) setFuseCtor(() => mod.default);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [query, fullPolicies, FuseCtor]);
+
+  const policyMap = useMemo(
+    () => new Map((fullPolicies ?? []).map((p) => [p.id, p])),
+    [fullPolicies],
+  );
+
+  const cardMap = useMemo(() => {
+    const map = new Map<string, PolicyCardData>();
+    if (fullPolicies) {
+      for (const p of fullPolicies) map.set(p.id, toCardData(p));
+    } else {
+      for (const c of initialCards) map.set(c.id, c);
+    }
+    return map;
+  }, [fullPolicies, initialCards]);
+
+  // Restore baseline basket from localStorage once full policies arrive
   useEffect(() => {
     try {
       const raw = localStorage.getItem(BASKET_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        const validSet = new Set(policies.map((p) => p.id));
-        setBasketIds(parsed.filter((id): id is string => typeof id === 'string' && validSet.has(id)));
+        const ids = parsed.filter((id): id is string => typeof id === 'string');
+        if (fullPolicies) {
+          setBasketIds((prev) => {
+            const source = prev.length > 0 ? prev : ids;
+            return source.filter((id) => policyMap.has(id));
+          });
+        } else if (ids.length > 0) {
+          setBasketIds(ids);
+        }
       }
     } catch {
       // Ignore storage errors
     }
-  }, [policies]);
+  }, [fullPolicies, policyMap]);
 
   useEffect(() => {
     try {
@@ -66,21 +144,16 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
     }
   }, [basketIds]);
 
-  const policyMap = useMemo(
-    () => new Map(policies.map((p) => [p.id, p])),
-    [policies],
-  );
-
   const toggleBasket = useCallback(
     (id: string) => {
       setBasketIds((prev) => {
         if (prev.includes(id)) return prev.filter((item) => item !== id);
-        const target = policyMap.get(id);
-        if (!target || !hasMachineMapping(target)) return prev;
+        const card = cardMap.get(id);
+        if (!card || !card.can_export) return prev;
         return [...prev, id];
       });
     },
-    [policyMap],
+    [cardMap],
   );
 
   const keepUsableBasket = useCallback(() => {
@@ -96,6 +169,11 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
     return basketIds.map((id) => policyMap.get(id)).filter((p): p is Policy => Boolean(p));
   }, [basketIds, policyMap]);
 
+  const selectedPolicy = useMemo(
+    () => (selectedPolicyId ? policyMap.get(selectedPolicyId) ?? null : null),
+    [selectedPolicyId, policyMap],
+  );
+
   // Sync sidebar open state with viewport breakpoint (SSR-safe)
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 900px)');
@@ -110,7 +188,10 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
   }, []);
 
   // Restore initial filter/policy/basket state from URL query params once on mount
+  const restoredUrlRef = useRef(false);
   useEffect(() => {
+    if (restoredUrlRef.current) return;
+    restoredUrlRef.current = true;
     const params = new URLSearchParams(window.location.search);
     const q = params.get('q');
     const risk = params.get('risk');
@@ -125,32 +206,27 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
       if (valid.length > 0) setSelectedRisks(valid);
     }
     if (cat) setSelectedCategories(cat.split(',').filter(Boolean));
-    if (pol) {
-      const found = policies.find((p) => p.id.toLowerCase() === pol.toLowerCase());
-      if (found) setSelectedPolicy(found);
-    }
+    if (pol) setSelectedPolicyId(pol.trim().toUpperCase());
     if (basket) {
-      const validIds = basket
+      const ids = basket
         .split(',')
         .map((id) => id.trim().toUpperCase())
-        .filter((id) => policyMap.has(id));
-      if (validIds.length > 0) {
-        setBasketIds([...new Set(validIds)]);
-      }
+        .filter(Boolean);
+      if (ids.length > 0) setBasketIds([...new Set(ids)]);
     }
-  }, [policies, policyMap]);
+  }, []);
 
-  // Keep URL query params in sync for shareable searches & policies
+  // Keep URL query params in sync for shareable searches & filters
   useEffect(() => {
     const params = new URLSearchParams();
     if (query.trim()) params.set('q', query.trim());
     if (selectedRisks.length > 0) params.set('risk', selectedRisks.join(','));
     if (selectedCategories.length > 0) params.set('cat', selectedCategories.join(','));
-    if (selectedPolicy) params.set('policy', selectedPolicy.id);
+    if (selectedPolicyId) params.set('policy', selectedPolicyId);
     const nextSearch = params.toString();
     const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [query, selectedRisks, selectedCategories, selectedPolicy]);
+  }, [query, selectedRisks, selectedCategories, selectedPolicyId]);
 
   // Global keyboard shortcut: `/` focuses search
   useEffect(() => {
@@ -160,13 +236,13 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
         e.preventDefault();
         searchRef.current?.focus();
       }
-      if (e.key === 'Escape' && isMobile && navOpen && !selectedPolicy && !basketOpen) {
+      if (e.key === 'Escape' && isMobile && navOpen && !selectedPolicyId && !basketOpen) {
         setNavOpen(false);
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [isMobile, navOpen, selectedPolicy, basketOpen]);
+  }, [isMobile, navOpen, selectedPolicyId, basketOpen]);
 
   const toggleTheme = useCallback(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
@@ -194,53 +270,51 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
     setVisibleCount(PAGE_SIZE);
   }, [query, selectedRisks, selectedCategories, onlyIntune, onlyMitre, sortBy]);
 
-  const categories = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const p of policies) {
-      map.set(p.category, (map.get(p.category) ?? 0) + 1);
+  const totalCount = fullPolicies ? fullPolicies.length : initialStats.total;
+  const categories = initialStats.categories;
+  const riskCounts = initialStats.riskCounts;
+  const intuneCount = initialStats.intuneCount;
+  const mitreCount = initialStats.mitreCount;
+
+  const fuse = useMemo(() => {
+    if (!FuseCtor || !fullPolicies) return null;
+    return new FuseCtor(fullPolicies, {
+      keys: [
+        { name: 'id', weight: 0.35 },
+        { name: 'name', weight: 0.3 },
+        { name: 'category', weight: 0.1 },
+        { name: 'description', weight: 0.1 },
+        { name: 'registry_path', weight: 0.06 },
+        { name: 'oma_uri', weight: 0.05 },
+        { name: 'raw', weight: 0.04 },
+      ],
+      threshold: 0.35,
+      ignoreLocation: true,
+    });
+  }, [FuseCtor, fullPolicies]);
+
+  const results: PolicyCardData[] = useMemo(() => {
+    let list: PolicyCardData[];
+
+    if (query.trim()) {
+      if (fuse) {
+        list = fuse.search(query.trim()).map((r) => toCardData(r.item));
+      } else {
+        const needle = query.trim().toLowerCase();
+        const source = fullPolicies ? fullPolicies.map(toCardData) : initialCards;
+        list = source.filter(
+          (p) =>
+            p.id.toLowerCase().includes(needle) ||
+            p.name.toLowerCase().includes(needle) ||
+            p.category.toLowerCase().includes(needle) ||
+            p.summary.toLowerCase().includes(needle) ||
+            p.oma_uri.toLowerCase().includes(needle) ||
+            p.mitre.some((m) => m.toLowerCase().includes(needle)),
+        );
+      }
+    } else {
+      list = fullPolicies ? fullPolicies.map(toCardData) : [...initialCards];
     }
-    return [...map.entries()]
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [policies]);
-
-  const riskCounts = useMemo<Record<RiskLevel, number>>(() => {
-    const counts: Record<RiskLevel, number> = { Critical: 0, High: 0, Medium: 0, Low: 0 };
-    for (const p of policies) {
-      counts[p.risk_level] = (counts[p.risk_level] ?? 0) + 1;
-    }
-    return counts;
-  }, [policies]);
-
-  const intuneCount = useMemo(
-    () => policies.filter((p) => hasDirectOmaUri(p.oma_uri)).length,
-    [policies],
-  );
-  const mitreCount = useMemo(
-    () => policies.filter((p) => p.mitre.length > 0).length,
-    [policies],
-  );
-
-  const fuse = useMemo(
-    () =>
-      new Fuse(policies, {
-        keys: [
-          { name: 'id', weight: 0.35 },
-          { name: 'name', weight: 0.3 },
-          { name: 'category', weight: 0.1 },
-          { name: 'description', weight: 0.1 },
-          { name: 'registry_path', weight: 0.06 },
-          { name: 'oma_uri', weight: 0.05 },
-          { name: 'raw', weight: 0.04 },
-        ],
-        threshold: 0.35,
-        ignoreLocation: true,
-      }),
-    [policies],
-  );
-
-  const results = useMemo(() => {
-    let list = query.trim() ? fuse.search(query.trim()).map((r) => r.item) : [...policies];
 
     if (selectedRisks.length > 0) {
       list = list.filter((p) => selectedRisks.includes(p.risk_level));
@@ -268,7 +342,17 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
     }
 
     return list;
-  }, [query, selectedRisks, selectedCategories, onlyIntune, onlyMitre, sortBy, fuse, policies]);
+  }, [
+    query,
+    selectedRisks,
+    selectedCategories,
+    onlyIntune,
+    onlyMitre,
+    sortBy,
+    fuse,
+    fullPolicies,
+    initialCards,
+  ]);
 
   const toggleRisk = useCallback((risk: RiskLevel) => {
     setSelectedRisks((prev) =>
@@ -301,8 +385,9 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
     onlyIntune ||
     onlyMitre;
 
+  const shownCount = !hasFilters && !fullPolicies ? totalCount : results.length;
   const visibleResults = results.slice(0, visibleCount);
-  const remaining = results.length - visibleResults.length;
+  const remaining = Math.max(0, shownCount - visibleResults.length);
 
   return (
     <div className="pf-shell">
@@ -317,13 +402,13 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
         onToggleTheme={toggleTheme}
         onResetHome={() => {
           clearFilters();
-          setSelectedPolicy(null);
+          setSelectedPolicyId(null);
         }}
       />
 
       <StatsBar
-        total={policies.length}
-        shown={results.length}
+        total={totalCount}
+        shown={shownCount}
         riskCounts={riskCounts}
         selectedRisks={selectedRisks}
         onToggleRisk={toggleRisk}
@@ -350,13 +435,13 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
           mitreCount={mitreCount}
         />
 
-        <main className="pf-main" style={{ paddingBottom: basketIds.length > 0 ? 96 : undefined }}>
+        <main className={`pf-main${basketIds.length > 0 ? ' has-basket' : ''}`}>
           <div className="pf-toolbar">
             <div>
               <h1 className="pf-toolbar-title">
-                {results.length === policies.length
-                  ? `Windows Security Policy Library (${policies.length})`
-                  : `${results.length} matching ${results.length === 1 ? 'policy' : 'policies'}`}
+                {shownCount === totalCount
+                  ? `Windows Security Policy Library (${totalCount})`
+                  : `${shownCount} matching ${shownCount === 1 ? 'policy' : 'policies'}`}
               </h1>
               <p className="pf-toolbar-sub">
                 {query.trim()
@@ -434,7 +519,7 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
             </div>
           )}
 
-          {results.length === 0 ? (
+          {shownCount === 0 ? (
             <div className="pf-empty">
               <Search size={36} strokeWidth={1.5} style={{ margin: '0 auto', color: 'var(--text-muted)' }} />
               <h3>No policies match your filters</h3>
@@ -451,7 +536,7 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
                 <PolicyCard
                   key={policy.id}
                   policy={policy}
-                  onOpen={setSelectedPolicy}
+                  onOpen={setSelectedPolicyId}
                   selected={basketIds.includes(policy.id)}
                   onToggleSelect={toggleBasket}
                 />
@@ -473,7 +558,7 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
                 <PolicyRow
                   key={policy.id}
                   policy={policy}
-                  onOpen={setSelectedPolicy}
+                  onOpen={setSelectedPolicyId}
                   selected={basketIds.includes(policy.id)}
                   onToggleSelect={toggleBasket}
                 />
@@ -527,7 +612,7 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
       {selectedPolicy && (
         <PolicyModal
           policy={selectedPolicy}
-          onClose={() => setSelectedPolicy(null)}
+          onClose={() => setSelectedPolicyId(null)}
           selected={basketIds.includes(selectedPolicy.id)}
           onToggleSelect={toggleBasket}
         />

@@ -22,6 +22,28 @@ export interface Policy {
   source_url: string;
 }
 
+/** Lightweight card-only shape serialized into initial SSR HTML before /data/policies.json loads. */
+export interface PolicyCardData {
+  id: string;
+  name: string;
+  category: string;
+  risk_level: RiskLevel;
+  mitre: string[];
+  oma_uri: string;
+  summary: string;
+  can_export: boolean;
+}
+
+export interface InitialDashboardStats {
+  total: number;
+  riskCounts: Record<RiskLevel, number>;
+  categories: Array<{ name: string; count: number }>;
+  intuneCount: number;
+  mitreCount: number;
+  auditPolicyCount: number;
+  auditCheckCount: number;
+}
+
 export interface RegEntry {
   name: string;
   regLine: string;

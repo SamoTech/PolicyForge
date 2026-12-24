@@ -2,17 +2,15 @@
 
 import { Check, Plus } from 'lucide-react';
 import {
-  getPolicySummary,
   hasDirectOmaUri,
-  hasMachineMapping,
   NO_MAPPING_REASON,
-  type Policy,
+  type PolicyCardData,
 } from '@/lib/policy-types';
 import RiskBadge from './RiskBadge';
 
 interface PolicyCardProps {
-  policy: Policy;
-  onOpen: (policy: Policy) => void;
+  policy: PolicyCardData;
+  onOpen: (id: string) => void;
   selected?: boolean;
   onToggleSelect?: (id: string) => void;
 }
@@ -24,8 +22,7 @@ export default function PolicyCard({
   onToggleSelect,
 }: PolicyCardProps) {
   const hasOma = hasDirectOmaUri(policy.oma_uri);
-  const canExport = hasMachineMapping(policy);
-  const summary = getPolicySummary(policy);
+  const canExport = policy.can_export;
 
   return (
     <article className={`pf-card${selected ? ' pf-card-selected' : ''}`}>
@@ -68,10 +65,10 @@ export default function PolicyCard({
       <button
         type="button"
         className="pf-card-body-btn"
-        onClick={() => onOpen(policy)}
+        onClick={() => onOpen(policy.id)}
       >
         <h3 className="pf-card-title">{policy.name}</h3>
-        <p className="pf-card-desc">{summary}</p>
+        <p className="pf-card-desc">{policy.summary}</p>
       </button>
 
       <div className="pf-card-footer">
@@ -81,7 +78,7 @@ export default function PolicyCard({
 
         <div className="pf-mitre-group">
           {hasOma && (
-            <span className="pf-oma-dot" title="Direct Intune OMA-URI available">
+            <span className="pf-oma-dot" title="Direct Intune OMA-URI (exportable to CSV)">
               Intune
             </span>
           )}

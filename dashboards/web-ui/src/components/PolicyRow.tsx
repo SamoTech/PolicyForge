@@ -3,15 +3,14 @@
 import { Check, Plus } from 'lucide-react';
 import {
   hasDirectOmaUri,
-  hasMachineMapping,
   NO_MAPPING_REASON,
-  type Policy,
+  type PolicyCardData,
 } from '@/lib/policy-types';
 import RiskBadge from './RiskBadge';
 
 interface PolicyRowProps {
-  policy: Policy;
-  onOpen: (policy: Policy) => void;
+  policy: PolicyCardData;
+  onOpen: (id: string) => void;
   selected?: boolean;
   onToggleSelect?: (id: string) => void;
 }
@@ -23,7 +22,7 @@ export default function PolicyRow({
   onToggleSelect,
 }: PolicyRowProps) {
   const hasOma = hasDirectOmaUri(policy.oma_uri);
-  const canExport = hasMachineMapping(policy);
+  const canExport = policy.can_export;
 
   return (
     <div className={`pf-list-row${selected ? ' pf-row-selected' : ''}`}>
@@ -57,7 +56,7 @@ export default function PolicyRow({
       <button
         type="button"
         className="pf-list-row-btn"
-        onClick={() => onOpen(policy)}
+        onClick={() => onOpen(policy.id)}
       >
         <span className="pf-policy-id">{policy.id}</span>
         <span className="pf-list-name">{policy.name}</span>
