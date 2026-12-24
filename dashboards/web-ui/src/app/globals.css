@@ -1119,7 +1119,7 @@ dialog.pf-dialog::backdrop {
 
 .pf-export-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 10px;
 }
 
@@ -1593,6 +1593,8 @@ html {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .pf-result-head {
   display: flex;
