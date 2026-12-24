@@ -64,3 +64,6 @@ jobs:
       - name: Verify Intune OMA-URI consistency
         run: node automation/check-intune-consistency.mjs
 
+      - name: Verify README policy index counts
+        run: node automation/check-readme-counts.mjs
+

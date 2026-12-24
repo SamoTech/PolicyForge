@@ -73,8 +73,8 @@ PolicyForge is an open-source intelligence platform for **Microsoft Group Policy
    └── ADMX parser engine (automation/admx-parser/)
 
 ✅ Phase 2 — Scale (Complete)
-   ├── 80+ policies across Windows Security, Privacy, Defender, Edge, Office, Account Policies
-   ├── GPO → Intune OMA-URI translation mappings
+   ├── 207 policies across Windows Security, Privacy, Defender, Edge, Office, Account Policies, and more
+   ├── GPO → Intune OMA-URI translation mappings (60 policies with direct OMA-URI)
    ├── PowerShell translation engine (GPO → Intune CSV export)
    ├── Policy Diff Tracker (automation/policy-diff/)
    ├── Registry ↔ PowerShell bulk reference
@@ -111,21 +111,24 @@ PolicyForge/
 ├── 📁 policies/
 │   ├── windows/security/         # 19 hardening policies (WIN-SECURITY-001→019)
 │   ├── windows/privacy/          # 3 privacy policies (WIN-PRIVACY-001→003)
-│   ├── windows/network/          # Network isolation policies
+│   ├── windows/network/          # 4 network isolation policies
 │   ├── windows/account-policies/ # 13 account policies (ACC-001→013)
-│   ├── windows/applocker/        # AppLocker policies
-│   ├── windows/audit/            # Audit policies
-│   ├── windows/bitlocker/        # BitLocker policies
-│   ├── windows/credentials/      # Credential protection policies
-│   ├── windows/firewall/         # Windows Firewall policies
-│   ├── windows/smb/              # SMB hardening policies
-│   ├── windows/update/           # Windows Update policies
-│   ├── windows/user-rights/      # User Rights Assignment policies
-│   ├── windows/wdac/             # Windows Defender App Control policies
-│   ├── defender/                 # 10 Defender policies (DEF-001→DEF-010)
+│   ├── windows/applocker/        # 7 AppLocker policies
+│   ├── windows/asr/              # 14 Attack Surface Reduction policies
+│   ├── windows/audit/            # 14 Audit policies
+│   ├── windows/bitlocker/        # 13 BitLocker policies
+│   ├── windows/credentials/      # 9 Credential protection policies
+│   ├── windows/defender/         # 14 Windows Defender policies
+│   ├── windows/firewall/         # 13 Windows Firewall policies
+│   ├── windows/local-security-options/ # 14 Local Security Options policies
+│   ├── windows/printing/         # 8 Print security policies
+│   ├── windows/smb/              # 5 SMB hardening policies
+│   ├── windows/update/           # 12 Windows Update policies
+│   ├── windows/user-rights/      # 13 User Rights Assignment policies
+│   ├── windows/wdac/             # 4 Windows Defender App Control policies
+│   ├── defender/                 # 10 core Defender policies (DEF-001→DEF-010)
 │   ├── edge/                     # 13 Edge browser policies (EDGE-001→EDGE-013)
-│   ├── office/                   # 5 Office macro policies (OFFICE-001→OFFICE-005)
-│   └── server/                   # Windows Server policies (Phase 3)
+│   └── office/                   # 5 Office macro policies (OFFICE-001→OFFICE-005)
 │
 ├── 📁 templates/
 │   ├── security-baselines/   # Enterprise baseline (CIS L2 / STIG)
@@ -157,16 +160,33 @@ PolicyForge/
 
 ## 🗂️ Policy Index
 
+<!-- POLICY_INDEX:START -->
 | Category | Count | Directory |
-|---|---|---|
-| Windows Security | 19 | `policies/windows/security/` |
-| Windows Account Policies | 13 | `policies/windows/account-policies/` |
+|---|---:|---|
+| Windows Security Settings | 19 | `policies/windows/security/` |
+| Attack Surface Reduction (ASR) | 14 | `policies/windows/asr/` |
+| Audit Policy | 14 | `policies/windows/audit/` |
+| Windows Defender (Windows Dir) | 14 | `policies/windows/defender/` |
+| Local Security Options | 14 | `policies/windows/local-security-options/` |
 | Microsoft Edge | 13 | `policies/edge/` |
-| Microsoft Defender | 10 | `policies/defender/` |
+| Account Policies | 13 | `policies/windows/account-policies/` |
+| BitLocker | 13 | `policies/windows/bitlocker/` |
+| Windows Firewall | 13 | `policies/windows/firewall/` |
+| User Rights Assignment | 13 | `policies/windows/user-rights/` |
+| Windows Update | 12 | `policies/windows/update/` |
+| Microsoft Defender (Core) | 10 | `policies/defender/` |
+| Credential Protection | 9 | `policies/windows/credentials/` |
+| Print Security | 8 | `policies/windows/printing/` |
+| AppLocker | 7 | `policies/windows/applocker/` |
 | Microsoft Office | 5 | `policies/office/` |
+| SMB Security | 5 | `policies/windows/smb/` |
+| Network Security | 4 | `policies/windows/network/` |
+| Windows Defender Application Control (WDAC) | 4 | `policies/windows/wdac/` |
 | Windows Privacy | 3 | `policies/windows/privacy/` |
-| Windows Firewall, SMB, AppLocker, BitLocker, Audit, Update, User Rights, WDAC, Network, Credentials | 10+ | `policies/windows/*/` |
-| **Total** | **80+** | |
+| **Total** | **207** | |
+
+> **Coverage summary:** **207** policies total · **60** with direct Intune OMA-URI mappings · **55** policies (**106** registry checks) audited automatically by the [Windows Audit Tool](https://ms-gpo.vercel.app/tool/).
+<!-- POLICY_INDEX:END -->
 
 ---
 
@@ -262,10 +282,12 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ## Windows Audit Tool
 
-Read-only PowerShell check of your PC against PolicyForge's registry-based policies (score + HTML/CSV report):
+Read-only PowerShell check of your PC against **55 policies (106 registry checks)** out of 207 documented policies (score + Desktop HTML/CSV report) — see the [Windows Audit Tool page](https://ms-gpo.vercel.app/tool/) for SHA256 verification and download instructions:
 
 ```powershell
-irm https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1 | iex
+# Download, inspect, then run (recommended):
+Invoke-WebRequest -Uri https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1 -OutFile .\PolicyForge-Audit.ps1
+powershell -ExecutionPolicy Bypass -File .\PolicyForge-Audit.ps1
 ```
 
 Also see the [guide](https://ms-gpo.vercel.app/guide/), [FAQ](https://ms-gpo.vercel.app/faq/) and the author's portfolio: https://ossama-hashim.web.app
