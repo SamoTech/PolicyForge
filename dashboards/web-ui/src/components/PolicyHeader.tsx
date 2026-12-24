@@ -135,6 +135,7 @@ export default function PolicyHeader({
           <a href="/lookup/">Lookup</a>
           <a href="/translate/">Translate</a>
           <a href="/compare/">Compare</a>
+          <a href="/compliance/">Compliance</a>
           <a href="/weekly/">Weekly</a>
           <a href="/tool/">Audit Tool</a>
           <a href="/guide/">Guide</a>

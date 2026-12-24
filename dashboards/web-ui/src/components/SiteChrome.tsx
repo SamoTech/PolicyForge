@@ -6,6 +6,7 @@ const NAV = [
   { href: '/lookup/', label: 'Lookup' },
   { href: '/translate/', label: 'Translate' },
   { href: '/compare/', label: 'Compare' },
+  { href: '/compliance/', label: 'Compliance' },
   { href: '/weekly/', label: 'Weekly' },
   { href: '/tool/', label: 'Windows Tool' },
   { href: '/guide/', label: 'Guide' },

@@ -228,30 +228,31 @@ function extractTestStatus(frontmatter: Record<string, unknown>, content: string
 
 function extractCompliance(content: string): string[] {
   const sec = extractSection(content, 'Compliance(?:\\s+References)?');
-  const source = sec || content;
+  const source = (sec || content).replace(/\*\*/g, '');
   const labels: string[] = [];
   const patterns: RegExp[] = [
-    /CIS(?:\s+Benchmark)?[^|\n,;)]*?(?:\d[\w.\-]*)?/gi,
-    /DISA\s+STIG[:\s]*([A-Z0-9\-]+)/gi,
+    /CIS(?:\s+Microsoft\s+\w+)?(?:\s+Benchmark)?[^|\n,;)]*?(?:\d[\w.\-]*)?/gi,
+    /DISA\s+STIG[:\s]*([A-Z0-9\-]+)?/gi,
     /NIST(?:\s+SP)?\s+800-\d+[A-Z]?(?:[^\n,;)]*)/gi,
+    /(?:Microsoft|MS)\s+Security\s+Baseline/gi,
+    /(?:ACSC\s+)?Essential\s+Eight/gi,
     /PCI[\s-]DSS(?:\s+[\d.]+)?/gi,
+    /HIPAA/gi,
     /GDPR/gi,
     /CISA/gi,
     /ISO\s*27001/gi,
-    /MS Security Baseline/gi,
   ];
 
   for (const re of patterns) {
     for (const m of source.matchAll(re)) {
       const cleaned = m[0]
-        .replace(/\*\*/g, '')
         .replace(/[.:]+$/, '')
         .replace(/\s+/g, ' ')
         .trim();
-      if (cleaned.length >= 3 && cleaned.length <= 52 && !labels.includes(cleaned)) {
+      if (cleaned.length >= 3 && cleaned.length <= 56 && !labels.includes(cleaned)) {
         labels.push(cleaned);
       }
-      if (labels.length >= 6) return labels;
+      if (labels.length >= 8) return labels;
     }
   }
   return labels;
