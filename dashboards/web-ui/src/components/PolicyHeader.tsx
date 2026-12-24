@@ -134,6 +134,7 @@ export default function PolicyHeader({
         <nav className="pf-header-links" aria-label="Site">
           <a href="/lookup/">Lookup</a>
           <a href="/translate/">Translate</a>
+          <a href="/compare/">Compare</a>
           <a href="/tool/">Windows Tool</a>
           <a href="/guide/">Guide</a>
           <a href="/about/">About</a>
