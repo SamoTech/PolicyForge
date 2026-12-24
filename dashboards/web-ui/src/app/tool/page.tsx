@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = {
   title: 'Windows Audit Tool — PolicyForge',
   description:
-    'Read-only PowerShell tool that checks your Windows PC against 55 PolicyForge policies (106 registry checks). Download, verify SHA256, and inspect before running.',
+    'Read-only PowerShell tool that checks your Windows PC against 100+ PolicyForge policies (220+ registry and read-only secedit checks). Download, verify SHA256, or install from PowerShell Gallery.',
   alternates: { canonical: '/tool/' },
 };
 
@@ -22,6 +22,8 @@ export default async function ToolPage() {
   const policies = await fetchAllPolicies();
   const checks = extractAuditChecks(policies);
   const policyCount = new Set(checks.map((c) => c.id)).size;
+  const regCount = checks.filter((c) => c.source === 'Registry').length;
+  const secCount = checks.filter((c) => c.source === 'Secedit').length;
   const script = generateAuditScript(policies);
   const sha256 = computeAuditSha256(script);
   const url = 'https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1';
@@ -30,10 +32,10 @@ export default async function ToolPage() {
   return (
     <SiteChrome
       title={`PolicyForge Audit for Windows (v${AUDIT_TOOL_VERSION})`}
-      lead={`Checks ${policyCount} policies (${checks.length} registry checks) out of ${policies.length} documented policies in about 10 seconds. Strictly read-only: it never changes your system.`}
+      lead={`Checks ${policyCount} policies (${checks.length} automated checks) out of ${policies.length} documented policies in about 10 seconds. Strictly read-only: it never changes your system.`}
     >
       <p className="pf-staging-note" style={{ marginBottom: 18 }}>
-        <strong>Coverage:</strong> {policyCount} of {policies.length} documented policies ({checks.length} registry checks). Policies without a direct registry mapping (such as <code>secedit</code> security templates) are excluded from automated checks.
+        <strong>Coverage:</strong> {policyCount} of {policies.length} documented policies ({regCount} registry checks + {secCount} read-only <code>secedit /export</code> Account Policy checks). Run PowerShell as Administrator to include the <code>secedit</code> checks and full HKLM visibility.
       </p>
 
       <section>

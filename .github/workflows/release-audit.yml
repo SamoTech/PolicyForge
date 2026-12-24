@@ -50,9 +50,10 @@ jobs:
           SHA=$(sha256sum "$FILE" | awk '{print $1}')
           SHA_UPPER="${SHA^^}"
           CHECKS=$(grep -c "^  @(" "$FILE")
+          POLICY_COUNT=$(grep "^  @(" "$FILE" | sed -E "s/^  @\('([^']+)'.*/\1/" | sort -u | wc -l)
 
           NOTES=$(cat <<EOF
-          Read-only Windows security baseline audit script covering 55 PolicyForge policies (${CHECKS} registry checks out of 207 documented policies).
+          Read-only Windows security baseline audit script covering ${POLICY_COUNT} PolicyForge policies (${CHECKS} registry & read-only secedit checks out of 207 documented policies).
 
           ### Verification
           - **SHA-256:** \`${SHA}\`

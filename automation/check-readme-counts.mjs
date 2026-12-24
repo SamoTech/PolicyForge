@@ -116,7 +116,7 @@ const rows = [
 ];
 
 const summaryLine =
-  `> **Coverage summary:** **${totalFiles}** policies total · **${omaCount}** with direct Intune OMA-URI mappings · **${auditPolicyCount}** policies (**${auditChecks.length}** registry checks) audited automatically by the [Windows Audit Tool](https://ms-gpo.vercel.app/tool/).`;
+  `> **Coverage summary:** **${totalFiles}** policies total · **${omaCount}** with direct Intune OMA-URI mappings · **${auditPolicyCount}** policies (**${auditChecks.length}** registry & read-only secedit checks) audited automatically by the [Windows Audit Tool](https://ms-gpo.vercel.app/tool/).`;
 
 const generatedBlock = `<!-- POLICY_INDEX:START -->\n${rows.join('\n')}\n\n${summaryLine}\n<!-- POLICY_INDEX:END -->`;
 
@@ -149,8 +149,8 @@ if (!readme.includes(`policies-${totalFiles}-`)) {
 if (/\b80\+\s+policies\b/i.test(readme)) {
   errors.push('README.md still contains stale "80+ policies" text.');
 }
-if (!readme.includes(`${auditPolicyCount} policies`) || !readme.includes(`${auditChecks.length} registry checks`)) {
-  errors.push(`README.md is missing accurate Windows Audit Tool coverage (${auditPolicyCount} policies / ${auditChecks.length} registry checks).`);
+if (!readme.includes(`**${auditPolicyCount}** policies`) || !readme.includes(`**${auditChecks.length}** registry & read-only secedit checks`)) {
+  errors.push(`README.md is missing accurate Windows Audit Tool coverage (${auditPolicyCount} policies / ${auditChecks.length} checks).`);
 }
 if (!readme.includes(`${omaCount}`) || !readme.includes('direct Intune OMA-URI')) {
   errors.push(`README.md is missing accurate direct Intune OMA-URI count (${omaCount}).`);

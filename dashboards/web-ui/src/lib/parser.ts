@@ -272,6 +272,23 @@ export function deriveCategory(filePath: string): { category: string; group: str
   return { group, category: group };
 }
 
+function extractSeceditSystemAccess(content: string): Array<{ key: string; value: string }> {
+  const match = content.match(/\[System Access\]\s*\r?\n([\s\S]*?)(?:\r?\n\s*(?:\[|```)|\s*$)/i);
+  if (!match) return [];
+  const entries: Array<{ key: string; value: string }> = [];
+  const seen = new Set<string>();
+  for (const rawLine of match[1].split(/\r?\n/)) {
+    const cleaned = rawLine.replace(/;.*$/, '').trim();
+    const m = cleaned.match(/^([A-Za-z][A-Za-z0-9_]+)\s*=\s*(\d+)$/);
+    if (!m) continue;
+    const lower = m[1].toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    entries.push({ key: m[1], value: m[2] });
+  }
+  return entries;
+}
+
 export function parsePolicyMarkdown(
   rawFile: string,
   filePath: string,
@@ -303,6 +320,7 @@ export function parsePolicyMarkdown(
   const compliance = extractCompliance(body);
   const applies_to = extractAppliesTo(frontmatter, body);
   const test_status = extractTestStatus(frontmatter, body);
+  const secedit = extractSeceditSystemAccess(body);
 
   const raw = [
     id,
@@ -335,6 +353,7 @@ export function parsePolicyMarkdown(
     compliance,
     applies_to,
     test_status,
+    ...(secedit.length > 0 ? { secedit } : {}),
     raw,
     source_url: sourceUrl,
   };

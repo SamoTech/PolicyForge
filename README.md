@@ -185,7 +185,7 @@ PolicyForge/
 | Windows Privacy | 3 | `policies/windows/privacy/` |
 | **Total** | **207** | |
 
-> **Coverage summary:** **207** policies total · **60** with direct Intune OMA-URI mappings · **55** policies (**106** registry checks) audited automatically by the [Windows Audit Tool](https://ms-gpo.vercel.app/tool/).
+> **Coverage summary:** **207** policies total · **60** with direct Intune OMA-URI mappings · **102** policies (**226** registry & read-only secedit checks) audited automatically by the [Windows Audit Tool](https://ms-gpo.vercel.app/tool/).
 <!-- POLICY_INDEX:END -->
 
 ---

@@ -18,6 +18,7 @@ export interface Policy {
   compliance: string[];
   applies_to: string;
   test_status: string;
+  secedit?: Array<{ key: string; value: string }>;
   raw: string;
   source_url: string;
 }
