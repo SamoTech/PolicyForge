@@ -2,7 +2,7 @@
 
 import { useState, type DragEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight, FileUp, ShieldCheck } from 'lucide-react';
+import { ArrowRight, FileDown, FileUp, ShieldCheck } from 'lucide-react';
 import {
   decodeRegOrHtmlBytes,
   diffRegistryAgainstBaseline,
@@ -13,6 +13,7 @@ import {
   type BaselineCheck,
   type CompareResult,
 } from '@/lib/compare';
+import { downloadOnePagePdf } from '@/lib/pdf-report';
 import RiskBadge from './RiskBadge';
 
 export default function CompareClient({ checks }: { checks: BaselineCheck[] }) {
@@ -194,9 +195,20 @@ export default function CompareClient({ checks }: { checks: BaselineCheck[] }) {
                 Missing ({result.missingCount})
               </button>
             </div>
-            <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-              Source: <code>{result.sourceName}</code>
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+                Source: <code>{result.sourceName}</code>
+              </span>
+              <button
+                type="button"
+                className="pf-btn pf-btn-sm"
+                onClick={() => downloadOnePagePdf(result)}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+              >
+                <FileDown size={14} aria-hidden="true" />
+                Download 1-Page PDF Report
+              </button>
+            </div>
           </div>
 
           {visibleFindings.length === 0 ? (
