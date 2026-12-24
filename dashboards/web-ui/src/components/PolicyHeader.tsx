@@ -8,6 +8,7 @@ import {
   List,
   Menu,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
@@ -25,9 +26,16 @@ interface PolicyHeaderProps {
   onResetHome: () => void;
 }
 
+const HOME_PRIMARY_LINKS = [
+  { href: '/', label: 'Policies', current: true },
+  { href: '/lookup/', label: 'Lookup' },
+  { href: '/translate/', label: 'Translate' },
+  { href: '/compare/', label: 'Compare' },
+  { href: '/compliance/', label: 'Compliance' },
+  { href: '/tool/', label: 'Audit Tool' },
+];
+
 const HOME_MORE_LINKS = [
-  { href: '/translate/', label: 'Intune Translator' },
-  { href: '/compliance/', label: 'Compliance Matrix' },
   { href: '/weekly/', label: 'Policy of the Week' },
   { href: '/guide/', label: 'Deployment Guide' },
   { href: '/faq/', label: 'FAQ' },
@@ -46,7 +54,9 @@ export default function PolicyHeader({
   onToggleTheme,
   onResetHome,
 }: PolicyHeaderProps) {
-  const moreId = `pf-home-more-${useId().replace(/:/g, '')}`;
+  const uid = useId().replace(/:/g, '');
+  const moreId = `pf-home-more-${uid}`;
+  const mobileMenuId = `pf-home-mobile-${uid}`;
 
   return (
     <header className="pf-header">
@@ -55,9 +65,10 @@ export default function PolicyHeader({
         className="pf-icon-btn"
         onClick={onToggleNav}
         aria-label={navOpen ? 'Hide filters sidebar' : 'Show filters sidebar'}
+        title={navOpen ? 'Hide filters' : 'Filters'}
         aria-expanded={navOpen}
       >
-        <Menu size={18} strokeWidth={1.8} />
+        <SlidersHorizontal size={17} strokeWidth={1.9} />
       </button>
 
       <button
@@ -122,6 +133,8 @@ export default function PolicyHeader({
               {...({ popover: 'auto' } as Record<string, string>)}
             >
               <div className="pf-nav-popover-list">
+                <Link href="/translate/" className="pf-nav-popover-link">Intune Translator</Link>
+                <Link href="/compliance/" className="pf-nav-popover-link">Compliance Matrix</Link>
                 {HOME_MORE_LINKS.map((item) => (
                   <Link
                     key={item.href}
@@ -161,6 +174,61 @@ export default function PolicyHeader({
         </div>
 
         <ThemeToggle onToggle={onToggleTheme} />
+
+        <div className="pf-home-mobile-menu pf-popover-host">
+          <button
+            type="button"
+            className="pf-menu-pill-btn"
+            {...({ popovertarget: mobileMenuId, popovertargetaction: 'toggle' } as Record<string, string>)}
+            aria-controls={mobileMenuId}
+            aria-label="Open navigation menu"
+          >
+            <Menu size={16} strokeWidth={2} aria-hidden="true" />
+            <span>Menu</span>
+          </button>
+
+          <div
+            id={mobileMenuId}
+            className="pf-nav-popover pf-nav-popover-mobile"
+            {...({ popover: 'auto' } as Record<string, string>)}
+          >
+            <div className="pf-nav-popover-group-label">Library &amp; Tools</div>
+            <div className="pf-nav-popover-list">
+              {HOME_PRIMARY_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={item.current ? 'page' : undefined}
+                  className="pf-nav-popover-link"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+            <div className="pf-nav-popover-divider" />
+            <div className="pf-nav-popover-group-label">More Resources</div>
+            <div className="pf-nav-popover-list">
+              {HOME_MORE_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  lang={item.lang}
+                  className="pf-nav-popover-link"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <a
+                href="https://github.com/SamoTech/PolicyForge"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pf-nav-popover-link"
+              >
+                GitHub ↗
+              </a>
+            </div>
+          </div>
+        </div>
 
         <a
           className="pf-gh-link"

@@ -1612,8 +1612,18 @@ dialog.pf-dialog::backdrop {
   gap: 0.15rem;
   white-space: nowrap;
 }
+.pf-home-mobile-menu {
+  display: block;
+}
 @media (min-width: 960px) {
   .pf-header-links { display: flex; }
+  .pf-home-mobile-menu { display: none; }
+}
+@media (max-width: 640px) {
+  .pf-header .pf-gh-link,
+  .pf-header .pf-view-toggle {
+    display: none;
+  }
 }
 
 .pf-sidebar-tools {
