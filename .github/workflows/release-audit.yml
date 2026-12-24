@@ -1,0 +1,77 @@
+name: Publish Audit Script Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'audit-v*'
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  release:
+    name: Build & Publish PolicyForge-Audit.ps1 Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: dashboards/web-ui/package-lock.json
+
+      - name: Install dependencies
+        working-directory: dashboards/web-ui
+        run: npm ci
+
+      - name: Build static site and audit script
+        working-directory: dashboards/web-ui
+        run: npm run build
+
+      - name: Publish GitHub Release with PolicyForge-Audit.ps1 and SHA-256
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          FILE="dashboards/web-ui/out/downloads/PolicyForge-Audit.ps1"
+          TAG=$(grep -oE "AUDIT_RELEASE_TAG = '[^']+'" dashboards/web-ui/src/lib/audit.ts | sed "s/.*'\(.*\)'/\1/" || true)
+          if [ -z "$TAG" ]; then
+            VER=$(grep -oE "AUDIT_TOOL_VERSION = '[^']+'" dashboards/web-ui/src/lib/audit.ts | sed "s/.*'\(.*\)'/\1/")
+            TAG="audit-v${VER}"
+          fi
+          VER="${TAG#audit-v}"
+          SHA=$(sha256sum "$FILE" | awk '{print $1}')
+          SHA_UPPER="${SHA^^}"
+          CHECKS=$(grep -c "^  @(" "$FILE")
+
+          NOTES=$(cat <<EOF
+          Read-only Windows security baseline audit script covering 55 PolicyForge policies (${CHECKS} registry checks out of 207 documented policies).
+
+          ### Verification
+          - **SHA-256:** \`${SHA}\`
+          - **Verify in PowerShell:**
+            \`\`\`powershell
+            (Get-FileHash .\PolicyForge-Audit.ps1 -Algorithm SHA256).Hash -eq '${SHA_UPPER}'
+            \`\`\`
+          - **Run:**
+            \`\`\`powershell
+            powershell -ExecutionPolicy Bypass -File .\PolicyForge-Audit.ps1
+            \`\`\`
+
+          Strictly read-only and offline. Makes zero registry writes. See https://ms-gpo.vercel.app/tool/ for full details.
+          EOF
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
+            gh release edit "$TAG" --title "PolicyForge Audit v${VER}" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$FILE" --title "PolicyForge Audit v${VER}" --notes "$NOTES"
+          fi
