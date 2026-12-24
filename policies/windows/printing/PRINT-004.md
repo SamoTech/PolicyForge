@@ -2,7 +2,7 @@
 
 **ID:** PRINT-004  
 **Category:** Printing / Driver Security  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟠 High  
 **OS:** Windows XP+, Windows 11, Windows Server 2003+  
 **Source:** Microsoft KB5005652 · CIS Benchmark Windows 11 v3.0
 

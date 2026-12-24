@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-014  
 **Category:** Audit Policy / SOC Reference  
-**Risk Level:** 🟡 Medium  
+**Risk Level:** 🟢 Low  
 **OS:** Windows 10+, Windows 11, Windows Server  
 **Source:** PolicyForge SOC Reference · NSA/CISA · Microsoft
 

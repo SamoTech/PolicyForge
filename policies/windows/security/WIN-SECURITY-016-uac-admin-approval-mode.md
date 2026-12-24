@@ -6,7 +6,7 @@
 |---|---|
 | **ID** | WIN-SECURITY-016 |
 | **Category** | Privilege Control |
-| **Risk Level** | 🔴 Critical |
+| **Risk Level** | 🟡 Medium |
 | **OS** | Windows Vista+, Windows 10, 11, Server 2008+ |
 | **Test Status** | ✅ Tested on Windows 11 24H2 |
 | **CIS Benchmark** | CIS L1 — 2.3.17.1, 2.3.17.6 |

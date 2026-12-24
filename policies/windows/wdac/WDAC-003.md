@@ -2,7 +2,7 @@
 
 **ID:** WDAC-003  
 **Category:** WDAC / Managed Installer / Enterprise  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10 1703+, Windows 11  
 **Source:** Microsoft WDAC Managed Installer Documentation
 

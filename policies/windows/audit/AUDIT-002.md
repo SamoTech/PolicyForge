@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-002  
 **Category:** Audit Policy / Authentication  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10+, Windows 11, Windows Server 2016+  
 **Source:** CIS Benchmark · Microsoft Security Baseline · DISA STIG
 

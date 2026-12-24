@@ -2,7 +2,7 @@
 
 **ID:** EDGE-006  
 **Category:** Microsoft Edge / Protocol Security  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10+, Windows 11  
 **Source:** CIS Benchmark Edge v3.0 · Microsoft Security Baseline
 

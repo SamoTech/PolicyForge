@@ -2,7 +2,7 @@
 id: WIN-SECURITY-001
 name: Disable AutoRun / AutoPlay
 category: [Security, Endpoint Hardening]
-risk_level: High
+risk_level: Medium
 applies_to:
   - Windows 7+
   - Windows 10 (all versions)

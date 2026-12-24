@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-001  
 **Category:** Audit Policy / Baseline  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10+, Windows 11, Windows Server 2016+  
 **Source:** Microsoft Security Baseline · CIS Benchmark Windows 11 v3.0
 

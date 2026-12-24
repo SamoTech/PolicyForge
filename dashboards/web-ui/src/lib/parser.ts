@@ -100,10 +100,11 @@ function extractRisk(frontmatter: Record<string, unknown>, content: string): Ris
   const fmRisk = normalizeRisk(frontmatter.risk_level);
   if (fmRisk) return fmRisk;
 
-  // 2. Explicit bold metadata header or blockquote risk line
+  // 2. Explicit bold metadata header, markdown table row, or plain risk line
   const headerMatch =
-    content.match(/\*\*Risk Level:\*\*\s*[🔴🟠🟡🟢]?\s*(Critical|High|Medium|Low)/i) ??
-    content.match(/Risk Level:\s*(Critical|High|Medium|Low)/i);
+    content.match(/\*\*Risk Level:\*\*\s*(?:[🔴🟠🟡🟢]\s*)?(Critical|High|Medium|Low)/iu) ??
+    content.match(/\|\s*\*\*Risk Level\*\*\s*\|\s*(?:[🔴🟠🟡🟢]\s*)?(Critical|High|Medium|Low)/iu) ??
+    content.match(/Risk Level:\s*(?:[🔴🟠🟡🟢]\s*)?(Critical|High|Medium|Low)/iu);
   if (headerMatch) {
     const parsed = normalizeRisk(headerMatch[1]);
     if (parsed) return parsed;

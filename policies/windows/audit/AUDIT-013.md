@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-013  
 **Category:** Audit Policy / Deception / Early Warning  
-**Risk Level:** 🟡 Medium  
+**Risk Level:** 🟢 Low  
 **OS:** Windows 10+, Windows 11, Active Directory  
 **Source:** Security Research · SANS Blue Team
 

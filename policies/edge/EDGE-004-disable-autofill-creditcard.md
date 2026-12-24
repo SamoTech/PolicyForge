@@ -2,7 +2,7 @@
 id: EDGE-004
 name: Disable AutoFill for Credit Cards in Edge
 category: [Edge, Data Protection, Compliance]
-risk_level: Medium
+risk_level: Low
 risk_emoji: 🟠
 applies_to: [Windows 10, Windows 11, Microsoft Edge 77+]
 test_status: "✅ Tested on Edge 124, Windows 11 24H2"

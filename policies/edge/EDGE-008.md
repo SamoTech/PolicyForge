@@ -2,7 +2,7 @@
 
 **ID:** EDGE-008  
 **Category:** Microsoft Edge / AI / Data Leakage Prevention  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟢 Low  
 **OS:** Windows 10+, Windows 11  
 **Source:** Enterprise Security Best Practice
 

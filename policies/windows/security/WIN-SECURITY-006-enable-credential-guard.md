@@ -2,7 +2,7 @@
 id: WIN-SECURITY-006
 name: Enable Windows Defender Credential Guard
 category: [Security, Credential Protection, Virtualization]
-risk_level: High
+risk_level: Critical
 risk_emoji: 🔴
 applies_to: [Windows 10 1607+, Windows 11, Windows Server 2016+]
 test_status: "✅ Tested on Windows 10 21H2+, Windows 11 24H2"

@@ -2,7 +2,7 @@
 id: WIN-SECURITY-005
 name: Enable Windows Firewall on All Profiles
 category: [Security, Network, Firewall]
-risk_level: High
+risk_level: Medium
 risk_emoji: 🔴
 applies_to: [Windows Vista+, Windows 10, Windows 11, Windows Server 2008+]
 test_status: "✅ Tested on Windows 10 22H2, Windows 11 24H2, Server 2022"

@@ -2,7 +2,7 @@
 
 **ID:** EDGE-010  
 **Category:** Microsoft Edge / Download Control  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟠 High  
 **OS:** Windows 10+, Windows 11  
 **Source:** CIS Benchmark Edge v3.0 · Microsoft Security Baseline
 

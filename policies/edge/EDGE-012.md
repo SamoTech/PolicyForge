@@ -2,7 +2,7 @@
 
 **ID:** EDGE-012  
 **Category:** Microsoft Edge / Anti-Phishing / Credential Protection  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟠 High  
 **OS:** Windows 11 22H2+  
 **Source:** Microsoft Security Baseline · CIS Benchmark
 

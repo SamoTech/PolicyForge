@@ -2,7 +2,7 @@
 id: OFFICE-005
 name: Block OLE Object Execution in Office Documents
 category: [Office, OLE Security, Exploit Prevention]
-risk_level: Critical
+risk_level: High
 risk_emoji: 🔴
 applies_to: [Office 2016+, Microsoft 365 Apps, Windows 10, Windows 11]
 test_status: "✅ Tested on Microsoft 365 Apps v2402, Windows 11 24H2"

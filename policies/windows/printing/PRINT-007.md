@@ -2,7 +2,7 @@
 
 **ID:** PRINT-007  
 **Category:** Printing / Attack Surface Reduction  
-**Risk Level:** 🟡 Low  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows XP+, Windows 11, Windows Server 2003+  
 **Source:** CIS Benchmark Windows 11 v3.0 · Microsoft Security Baseline
 

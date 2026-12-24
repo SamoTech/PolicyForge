@@ -2,7 +2,7 @@
 
 **ID:** PRINT-006  
 **Category:** Printing / Network Firewall  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 7+, Windows 11, Windows Server 2008+  
 **Source:** PrintNightmare defense-in-depth guidance · NSA Cybersecurity Advisory July 2021
 

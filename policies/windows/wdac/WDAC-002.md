@@ -2,7 +2,7 @@
 
 **ID:** WDAC-002  
 **Category:** WDAC / Policy Generation / Audit-to-Enforce  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10 1903+, Windows 11  
 **Source:** Microsoft WDAC Documentation
 

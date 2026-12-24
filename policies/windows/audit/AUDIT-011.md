@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-011  
 **Category:** Audit Policy / Log Retention  
-**Risk Level:** 🟡 Medium  
+**Risk Level:** 🟢 Low  
 **OS:** Windows 10+, Windows 11  
 **Source:** CIS Benchmark Windows 11 v3.0 · DISA STIG
 

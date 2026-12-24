@@ -2,7 +2,7 @@
 id: DEF-007
 name: Configure Defender Exclusions — Best Practices
 category: [Defender, Configuration, Security Hygiene]
-risk_level: High
+risk_level: Medium
 risk_emoji: 🔴
 applies_to: [Windows 10, Windows 11, Windows Server 2016+]
 test_status: "✅ Tested on Windows 10 22H2, Windows 11 24H2, Server 2022"

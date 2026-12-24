@@ -2,7 +2,7 @@
 
 **ID:** PRINT-008  
 **Category:** Printing / Detection & Monitoring  
-**Risk Level:** 🟡 Low (Detection)  
+**Risk Level:** 🟢 Low (Detection)  
 **OS:** Windows Vista+, Windows 11, Windows Server 2008+  
 **Source:** Microsoft Print Spooler event logging documentation
 

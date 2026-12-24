@@ -2,7 +2,7 @@
 id: WIN-PRIVACY-001
 name: Disable Windows Telemetry
 category: [Privacy, Security, Compliance]
-risk_level: Medium
+risk_level: Low
 risk_emoji: 🟠
 applies_to: [Windows 10 (all editions), Windows 11 (all editions), Windows Server 2019+]
 test_status: "✅ Tested on Windows 10 22H2 and Windows 11 24H2"

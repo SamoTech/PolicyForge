@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-003  
 **Category:** Audit Policy / Process Tracking  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟠 High  
 **OS:** Windows 10+, Windows 11  
 **Source:** NSA/CISA · Microsoft Security Baseline · SANS
 

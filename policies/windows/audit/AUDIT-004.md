@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-004  
 **Category:** Audit Policy / PowerShell / Detection  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟠 High  
 **OS:** Windows 10+, Windows 11  
 **Source:** NSA/CISA · Microsoft · SANS
 

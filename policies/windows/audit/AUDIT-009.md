@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-009  
 **Category:** Audit Policy / Log Integrity  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10+, Windows 11  
 **Source:** CIS Benchmark · Microsoft Security Baseline
 

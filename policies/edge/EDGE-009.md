@@ -2,7 +2,7 @@
 
 **ID:** EDGE-009  
 **Category:** Microsoft Edge / Enterprise Configuration  
-**Risk Level:** 🟡 Low  
+**Risk Level:** 🟢 Low  
 **OS:** Windows 10+, Windows 11  
 **Source:** Microsoft Enterprise Documentation
 

@@ -2,7 +2,7 @@
 
 **ID:** PRINT-005  
 **Category:** Printing / Spooler Isolation  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 11 22H2+ (KB5022913), Windows Server 2022 with updates  
 **Source:** Windows 11 24H2 ADMX new settings · [4sysops.com](https://4sysops.com/archives/windows-11-24h2-group-policy-81-new-settings-for-smb-updates-printing-defender-and-more/)
 

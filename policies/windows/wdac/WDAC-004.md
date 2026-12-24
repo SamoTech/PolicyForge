@@ -2,7 +2,7 @@
 
 **ID:** WDAC-004  
 **Category:** WDAC / Supplemental Policies / Publisher Rules  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10 1903+, Windows 11  
 **Source:** Microsoft WDAC Documentation
 

@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-007  
 **Category:** Audit Policy / Configuration Change Detection  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10+, Windows 11  
 **Source:** CIS Benchmark · DISA STIG
 

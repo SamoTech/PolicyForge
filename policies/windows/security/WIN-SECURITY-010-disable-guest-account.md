@@ -6,7 +6,7 @@
 |---|---|
 | **ID** | WIN-SECURITY-010 |
 | **Category** | Account Security |
-| **Risk Level** | 🟠 High |
+| **Risk Level** | 🟡 Medium |
 | **OS** | Windows 10, 11, Server 2016+ |
 | **Test Status** | ✅ Tested on Windows 11 24H2 |
 | **CIS Benchmark** | CIS L1 — 2.3.1.2 |

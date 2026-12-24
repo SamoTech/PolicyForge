@@ -2,7 +2,7 @@
 
 **ID:** WDAC-001  
 **Category:** WDAC (Windows Defender Application Control) / Base Policy  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10 1903+, Windows 11, Windows Server 2016+  
 **Source:** Microsoft WDAC Documentation · learn.microsoft.com/wdac
 

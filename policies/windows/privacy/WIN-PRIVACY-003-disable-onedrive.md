@@ -2,7 +2,7 @@
 id: WIN-PRIVACY-003
 name: Disable OneDrive Automatic Sync
 category: [Privacy, Data Protection, Compliance]
-risk_level: Medium
+risk_level: Low
 risk_emoji: 🟠
 applies_to: [Windows 8.1+, Windows 10, Windows 11]
 test_status: "✅ Tested on Windows 10 22H2, Windows 11 24H2"

@@ -2,7 +2,7 @@
 
 **ID:** EDGE-013  
 **Category:** Microsoft Edge / Enterprise Compatibility / Legacy Control  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10+, Windows 11  
 **Source:** Microsoft Enterprise Documentation
 

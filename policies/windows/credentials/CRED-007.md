@@ -2,7 +2,7 @@
 
 **ID:** CRED-007  
 **Category:** Credential Hardening / Kerberos / Active Directory  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟠 High  
 **OS:** Windows 8.1+, Windows 11 — requires Windows Server 2012 R2+ DC  
 **Source:** Microsoft Docs — Protected Users Security Group · [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group)
 

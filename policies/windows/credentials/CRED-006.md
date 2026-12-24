@@ -2,7 +2,7 @@
 
 **ID:** CRED-006  
 **Category:** Credential Hardening / NTLM Restriction  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟠 High  
 **OS:** Windows 7+, Windows 11, Windows Server 2008+  
 **Source:** Microsoft Security Baseline Windows 11 25H2 · CIS Windows 11 v3.0
 

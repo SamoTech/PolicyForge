@@ -2,7 +2,7 @@
 
 **ID:** CRED-008  
 **Category:** Credential Hardening / Cached Credentials  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟠 High  
 **OS:** Windows XP+, Windows 11, Windows Server 2003+  
 **Source:** Microsoft Security Baseline · CIS Windows 11 v3.0
 

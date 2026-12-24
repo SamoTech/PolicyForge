@@ -2,7 +2,7 @@
 id: WIN-SECURITY-014
 name: Disable AutoPlay for Removable Media
 category: [Security, Endpoint, Physical Security]
-risk_level: High
+risk_level: Medium
 risk_emoji: 🔴
 applies_to: [Windows XP+, Windows 10, Windows 11, Windows Server 2003+]
 test_status: "✅ Tested on Windows 10 22H2, Windows 11 24H2"

@@ -2,7 +2,7 @@
 
 **ID:** CRED-009  
 **Category:** Credential Hardening / Kerberos  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟠 High  
 **OS:** Windows 7+, Windows 11, Windows Server 2008+  
 **Source:** Microsoft Security Advisory KB5021131 · Windows 11 Security Baseline 2026 · [osmachine.com](https://osmachine.com/public/index.php/blog/windows-11-security-baseline-hardening-guide)
 

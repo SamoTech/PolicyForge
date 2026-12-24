@@ -2,7 +2,7 @@
 id: OFFICE-003
 name: Restrict Macro Execution to Trusted Locations Only
 category: [Office, Macro Security, Zero Trust]
-risk_level: High
+risk_level: Medium
 risk_emoji: 🔴
 applies_to: [Office 2016+, Microsoft 365 Apps, Windows 10, Windows 11]
 test_status: "✅ Tested on Microsoft 365 Apps v2402, Windows 10 22H2"

@@ -2,7 +2,7 @@
 
 **ID:** EDGE-001  
 **Category:** Microsoft Edge / Privacy Controls  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟢 Low  
 **OS:** Windows 10+, Windows 11  
 **Source:** CIS Benchmark Edge v3.0 · Microsoft Security Baseline
 

@@ -2,7 +2,7 @@
 
 **ID:** EDGE-007  
 **Category:** Microsoft Edge / Sandbox / Spectre Mitigation  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10+, Windows 11  
 **Source:** CIS Benchmark Edge v3.0 · Microsoft Security Baseline
 

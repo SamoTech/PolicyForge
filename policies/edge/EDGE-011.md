@@ -2,7 +2,7 @@
 
 **ID:** EDGE-011  
 **Category:** Microsoft Edge / Profile Control / DLP  
-**Risk Level:** 🟠 Medium  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10+, Windows 11  
 **Source:** CIS Benchmark Edge v3.0 · Microsoft Security Baseline
 

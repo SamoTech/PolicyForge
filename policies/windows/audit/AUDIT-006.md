@@ -2,7 +2,7 @@
 
 **ID:** AUDIT-006  
 **Category:** Audit Policy / Identity Management  
-**Risk Level:** 🔴 Critical  
+**Risk Level:** 🟡 Medium  
 **OS:** Windows 10+, Windows 11, Windows Server 2016+  
 **Source:** CIS Benchmark · DISA STIG · Microsoft Security Baseline
 

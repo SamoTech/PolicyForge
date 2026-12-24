@@ -6,7 +6,7 @@
 |---|---|
 | **ID** | WIN-SECURITY-019 |
 | **Category** | Audit & Logging |
-| **Risk Level** | 🟠 High |
+| **Risk Level** | 🟡 Medium |
 | **OS** | Windows 10, 11, Server 2016+ |
 | **Test Status** | ✅ Tested on Windows 11 24H2 |
 | **CIS Benchmark** | CIS L1 — 18.9.26.1.1, 18.9.26.1.2 |
