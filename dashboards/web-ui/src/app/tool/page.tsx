@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import SiteChrome from '@/components/SiteChrome';
 import CopyBlock from '@/components/CopyBlock';
+import ConsultingCta from '@/components/ConsultingCta';
 import { fetchAllPolicies } from '@/lib/github';
 import {
   AUDIT_RELEASE_TAG,
@@ -90,6 +91,8 @@ export default async function ToolPage() {
           <li>Works on Windows 10/11 and Windows Server with Windows PowerShell 5.1 or PowerShell 7.</li>
         </ul>
       </section>
+
+      <ConsultingCta />
     </SiteChrome>
   );
 }

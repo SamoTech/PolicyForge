@@ -15,6 +15,7 @@ import {
 } from '@/lib/compare';
 import { downloadOnePagePdf } from '@/lib/pdf-report';
 import RiskBadge from './RiskBadge';
+import ConsultingCta from './ConsultingCta';
 
 export default function CompareClient({ checks }: { checks: BaselineCheck[] }) {
   const [result, setResult] = useState<CompareResult | null>(null);
@@ -253,6 +254,8 @@ export default function CompareClient({ checks }: { checks: BaselineCheck[] }) {
               ))}
             </div>
           )}
+
+          <ConsultingCta />
         </section>
       )}
     </div>
