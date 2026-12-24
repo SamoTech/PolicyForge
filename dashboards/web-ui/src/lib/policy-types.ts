@@ -146,3 +146,57 @@ export function hasMachineMapping(
     hasDirectOmaUri(policy.oma_uri)
   );
 }
+
+/** Return the policy's own description, or a factual fallback derived strictly from its fields. */
+export function getPolicySummary(
+  policy: Pick<
+    Policy,
+    | 'name'
+    | 'description'
+    | 'registry_path'
+    | 'registry_value'
+    | 'policy_path'
+    | 'oma_uri'
+    | 'risk_level'
+    | 'category'
+    | 'applies_to'
+    | 'compliance'
+  >,
+): string {
+  const desc = (policy.description ?? '').trim();
+  if (desc) return desc;
+
+  if (policy.registry_path) {
+    const firstVal = (policy.registry_value ?? '')
+      .split('\n')
+      .map((l) => l.trim().replace(/\s*;.*$/, ''))
+      .find((l) => l && !/^Key:/i.test(l));
+    if (firstVal) {
+      return `Registry: ${policy.registry_path} (${firstVal}) — ${policy.risk_level} risk · ${policy.category}`;
+    }
+    return `Registry: ${policy.registry_path} — ${policy.risk_level} risk · ${policy.category}`;
+  }
+
+  if (policy.policy_path) {
+    const leaf = policy.policy_path
+      .split('\n')
+      .map((l) => l.replace(/^[\s│├└─\-*]+/, '').trim())
+      .filter(Boolean)
+      .pop();
+    if (leaf) {
+      return `GPO: ${leaf} — ${policy.risk_level} risk · ${policy.category}`;
+    }
+  }
+
+  if (hasDirectOmaUri(policy.oma_uri)) {
+    return `Intune OMA-URI: ${policy.oma_uri} — ${policy.risk_level} risk · ${policy.category}`;
+  }
+
+  const parts = [
+    `${policy.category} (${policy.risk_level} risk)`,
+    policy.applies_to ? `Applies to ${policy.applies_to}` : '',
+    policy.compliance?.[0] ?? '',
+  ].filter(Boolean);
+  return parts.join(' · ');
+}
+

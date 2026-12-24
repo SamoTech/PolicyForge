@@ -7,7 +7,12 @@ import RiskBadge from '@/components/RiskBadge';
 import PolicyBaselineButton from '@/components/PolicyBaselineButton';
 import { fetchAllPolicies, getPolicyLastModifiedMap } from '@/lib/github';
 import { splitPowerShell } from '@/lib/exporter';
-import { hasDirectOmaUri, hasMachineMapping, NO_MAPPING_REASON } from '@/lib/policy-types';
+import {
+  getPolicySummary,
+  hasDirectOmaUri,
+  hasMachineMapping,
+  NO_MAPPING_REASON,
+} from '@/lib/policy-types';
 
 export const dynamicParams = false;
 
@@ -26,9 +31,7 @@ export async function generateMetadata({
   const policy = policies.find((p) => p.id === id);
   if (!policy) return { title: 'Policy Not Found — PolicyForge' };
 
-  const desc =
-    policy.description ||
-    `${policy.id} (${policy.name}) — ${policy.risk_level} risk ${policy.category} policy for Windows. Registry, Group Policy path, Intune OMA-URI, and PowerShell guidance.`;
+  const desc = getPolicySummary(policy);
 
   return {
     title: `${policy.id}: ${policy.name} — PolicyForge`,
@@ -68,6 +71,7 @@ export default async function PolicyDetailPage({
   const { enforce, verify } = splitPowerShell(policy.powershell);
   const hasOma = hasDirectOmaUri(policy.oma_uri);
   const canExport = hasMachineMapping(policy);
+  const summary = getPolicySummary(policy);
   const canonicalUrl = `https://ms-gpo.vercel.app/policies/${encodeURIComponent(policy.id)}/`;
 
   const jsonLd = {
@@ -75,9 +79,7 @@ export default async function PolicyDetailPage({
     '@type': 'TechArticle',
     identifier: policy.id,
     headline: `${policy.id}: ${policy.name}`,
-    description:
-      policy.description ||
-      `${policy.name} (${policy.risk_level} risk, ${policy.category})`,
+    description: summary,
     url: canonicalUrl,
     dateModified,
     articleSection: policy.category,
@@ -95,13 +97,7 @@ export default async function PolicyDetailPage({
   };
 
   return (
-    <SiteChrome
-      title={`${policy.id} — ${policy.name}`}
-      lead={
-        policy.description ||
-        `${policy.risk_level} risk Windows security policy in ${policy.category}.`
-      }
-    >
+    <SiteChrome title={`${policy.id} — ${policy.name}`} lead={summary}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

@@ -67,3 +67,6 @@ jobs:
       - name: Verify README policy index counts
         run: node automation/check-readme-counts.mjs
 
+      - name: Verify policy card summaries (no boilerplate)
+        run: node automation/check-policy-summaries.mjs
+

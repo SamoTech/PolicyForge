@@ -2,6 +2,7 @@
 
 import { Check, Plus } from 'lucide-react';
 import {
+  getPolicySummary,
   hasDirectOmaUri,
   hasMachineMapping,
   NO_MAPPING_REASON,
@@ -24,6 +25,7 @@ export default function PolicyCard({
 }: PolicyCardProps) {
   const hasOma = hasDirectOmaUri(policy.oma_uri);
   const canExport = hasMachineMapping(policy);
+  const summary = getPolicySummary(policy);
 
   return (
     <article className={`pf-card${selected ? ' pf-card-selected' : ''}`}>
@@ -69,9 +71,7 @@ export default function PolicyCard({
         onClick={() => onOpen(policy)}
       >
         <h3 className="pf-card-title">{policy.name}</h3>
-        <p className="pf-card-desc">
-          {policy.description || 'Open policy details for Group Policy path, registry configuration, and PowerShell enforcement commands.'}
-        </p>
+        <p className="pf-card-desc">{summary}</p>
       </button>
 
       <div className="pf-card-footer">
