@@ -1,7 +1,12 @@
 'use client';
 
 import { Check, Plus } from 'lucide-react';
-import { hasDirectOmaUri, type Policy } from '@/lib/policy-types';
+import {
+  hasDirectOmaUri,
+  hasMachineMapping,
+  NO_MAPPING_REASON,
+  type Policy,
+} from '@/lib/policy-types';
 import RiskBadge from './RiskBadge';
 
 interface PolicyRowProps {
@@ -18,16 +23,34 @@ export default function PolicyRow({
   onToggleSelect,
 }: PolicyRowProps) {
   const hasOma = hasDirectOmaUri(policy.oma_uri);
+  const canExport = hasMachineMapping(policy);
 
   return (
     <div className={`pf-list-row${selected ? ' pf-row-selected' : ''}`}>
       <button
         type="button"
-        className={`pf-basket-btn${selected ? ' is-selected' : ''}`}
-        aria-pressed={selected}
-        aria-label={selected ? `Remove ${policy.id} from baseline` : `Add ${policy.id} to baseline`}
-        title={selected ? 'In baseline basket' : 'Add to baseline basket'}
-        onClick={() => onToggleSelect?.(policy.id)}
+        className={`pf-basket-btn${selected ? ' is-selected' : ''}${!canExport && !selected ? ' is-disabled' : ''}`}
+        aria-pressed={canExport || selected ? selected : undefined}
+        aria-disabled={!canExport && !selected ? 'true' : undefined}
+        data-tooltip={!canExport && !selected ? NO_MAPPING_REASON : undefined}
+        aria-label={
+          !canExport && !selected
+            ? `${policy.id}: ${NO_MAPPING_REASON}`
+            : selected
+              ? `Remove ${policy.id} from baseline`
+              : `Add ${policy.id} to baseline`
+        }
+        title={
+          !canExport && !selected
+            ? NO_MAPPING_REASON
+            : selected
+              ? 'In baseline basket'
+              : 'Add to baseline basket'
+        }
+        onClick={() => {
+          if (!canExport && !selected) return;
+          onToggleSelect?.(policy.id);
+        }}
       >
         {selected ? <Check size={13} strokeWidth={2.5} /> : <Plus size={13} strokeWidth={2.3} />}
       </button>

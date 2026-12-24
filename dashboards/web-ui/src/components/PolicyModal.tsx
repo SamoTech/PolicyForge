@@ -2,7 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, Link2, Plus, X } from 'lucide-react';
-import { hasDirectOmaUri, type Policy } from '@/lib/policy-types';
+import {
+  hasDirectOmaUri,
+  hasMachineMapping,
+  NO_MAPPING_REASON,
+  type Policy,
+} from '@/lib/policy-types';
 import { splitPowerShell } from '@/lib/exporter';
 import RiskBadge from './RiskBadge';
 
@@ -258,26 +263,36 @@ export default function PolicyModal({
 
       <div className="pf-dialog-footer" style={{ flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          {onToggleSelect && (
-            <button
-              type="button"
-              className="pf-secondary-btn"
-              onClick={() => onToggleSelect(policy.id)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 12px',
-                fontSize: 12.5,
-                borderColor: selected ? 'var(--primary-border)' : undefined,
-                color: selected ? 'var(--primary-text)' : undefined,
-                background: selected ? 'var(--primary-soft)' : undefined,
-              }}
-            >
-              {selected ? <Check size={13} /> : <Plus size={13} />}
-              {selected ? 'In Baseline' : 'Add to Baseline'}
-            </button>
-          )}
+          {onToggleSelect && (() => {
+            const canExport = hasMachineMapping(policy);
+            const isDisabled = !canExport && !selected;
+            return (
+              <button
+                type="button"
+                className={`pf-secondary-btn${isDisabled ? ' is-disabled' : ''}`}
+                aria-disabled={isDisabled ? 'true' : undefined}
+                data-tooltip={isDisabled ? NO_MAPPING_REASON : undefined}
+                title={isDisabled ? NO_MAPPING_REASON : undefined}
+                onClick={() => {
+                  if (isDisabled) return;
+                  onToggleSelect(policy.id);
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '6px 12px',
+                  fontSize: 12.5,
+                  borderColor: selected ? 'var(--primary-border)' : undefined,
+                  color: selected ? 'var(--primary-text)' : undefined,
+                  background: selected ? 'var(--primary-soft)' : undefined,
+                }}
+              >
+                {selected ? <Check size={13} /> : <Plus size={13} />}
+                {selected ? 'In Baseline' : isDisabled ? 'Not Exportable' : 'Add to Baseline'}
+              </button>
+            );
+          })()}
           <button
             type="button"
             className="pf-secondary-btn"

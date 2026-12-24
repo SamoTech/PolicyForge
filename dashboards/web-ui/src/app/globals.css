@@ -1261,3 +1261,62 @@ dialog.pf-dialog::backdrop {
 .pf-header-links a { color: var(--text-secondary); text-decoration: none; }
 .pf-header-links a:hover { color: var(--primary-text); }
 @media (min-width: 900px) { .pf-header-links { display: flex; } }
+
+/* ── P0-1: Unmappable controls, hover/focus tooltips, and export alerts ── */
+.pf-basket-btn.is-disabled,
+.pf-secondary-btn.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  position: relative;
+}
+
+.pf-basket-btn.is-disabled:hover,
+.pf-secondary-btn.is-disabled:hover {
+  border-color: var(--border);
+  background: var(--surface-muted);
+}
+
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]:hover::before,
+[data-tooltip]:focus-visible::before {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: light-dark(#0f172a, #e2e8f0);
+  color: light-dark(#f8fafc, #0f172a);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.pf-export-alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid light-dark(rgba(220, 38, 38, 0.32), rgba(248, 113, 113, 0.35));
+  background: light-dark(rgba(220, 38, 38, 0.08), rgba(239, 68, 68, 0.12));
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pf-unmappable-note {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 400;
+}

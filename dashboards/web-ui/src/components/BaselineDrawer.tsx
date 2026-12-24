@@ -1,8 +1,15 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Download, FileCode2, FileSpreadsheet, FileText, Trash2, X } from 'lucide-react';
-import { hasDirectOmaUri, type Policy } from '@/lib/policy-types';
+import { AlertTriangle, Download, FileCode2, FileSpreadsheet, FileText, Trash2, X } from 'lucide-react';
+import {
+  hasDirectOmaUri,
+  hasExportableRegistry,
+  hasMachineMapping,
+  hasPowerShellEnforcement,
+  NO_MAPPING_REASON,
+  type Policy,
+} from '@/lib/policy-types';
 import {
   downloadTextFile,
   generateIntuneCsv,
@@ -15,6 +22,7 @@ interface BaselineDrawerProps {
   policies: Policy[];
   onClose: () => void;
   onRemove: (id: string) => void;
+  onKeepUsable?: () => void;
   onClear: () => void;
 }
 
@@ -22,6 +30,7 @@ export default function BaselineDrawer({
   policies,
   onClose,
   onRemove,
+  onKeepUsable,
   onClear,
 }: BaselineDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -61,9 +70,20 @@ export default function BaselineDrawer({
     };
   }, [onClose]);
 
+  const psCount = policies.filter((p) => hasPowerShellEnforcement(p)).length;
+  const regCount = policies.filter((p) => hasExportableRegistry(p)).length;
   const intuneCount = policies.filter((p) => hasDirectOmaUri(p.oma_uri)).length;
-  const regCount = policies.filter((p) => p.registry_path && /^HK/i.test(p.registry_path)).length;
-  const psCount = policies.filter((p) => Boolean(p.powershell)).length;
+  const unmappable = policies.filter((p) => !hasMachineMapping(p));
+  const usableCount = policies.length - unmappable.length;
+
+  const handleDownload = (
+    filename: string,
+    content: string | null,
+    mimeType: string,
+  ) => {
+    if (!content) return;
+    downloadTextFile(filename, content, mimeType);
+  };
 
   return (
     <dialog
@@ -93,12 +113,43 @@ export default function BaselineDrawer({
       </div>
 
       <div className="pf-dialog-body">
+        {unmappable.length > 0 && (
+          <div className="pf-export-alert" role="alert">
+            <AlertTriangle size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+            <div style={{ flex: 1 }}>
+              <strong>
+                {usableCount === 0
+                  ? 'Export blocked: no selected policies have machine-applicable mappings.'
+                  : 'Some selected policies have no machine-applicable mapping and will be skipped:'}
+              </strong>{' '}
+              <span>
+                {unmappable.map((p) => p.id).join(', ')} ({NO_MAPPING_REASON}).
+              </span>
+              {usableCount > 0 && onKeepUsable && (
+                <div style={{ marginTop: 8 }}>
+                  <button
+                    type="button"
+                    className="pf-secondary-btn"
+                    onClick={onKeepUsable}
+                    style={{ padding: '4px 10px', fontSize: 12 }}
+                  >
+                    Export only the usable ones ({usableCount})
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="pf-export-grid">
           <button
             type="button"
             className="pf-export-card"
+            disabled={psCount === 0}
+            aria-disabled={psCount === 0}
+            title={psCount === 0 ? 'No selected policies include PowerShell enforcement scripts' : undefined}
             onClick={() =>
-              downloadTextFile(
+              handleDownload(
                 'policyforge-baseline.ps1',
                 generatePowerShellBundle(policies),
                 'text/plain;charset=utf-8',
@@ -110,15 +161,21 @@ export default function BaselineDrawer({
               <strong>PowerShell (.ps1)</strong>
               <Download size={14} style={{ marginLeft: 'auto' }} />
             </div>
-            <span>{psCount} of {policies.length} include enforcement scripts</span>
+            <span>
+              {psCount === 0
+                ? '0 of ' + policies.length + ' — unavailable'
+                : `${psCount} of ${policies.length} include enforcement scripts`}
+            </span>
           </button>
 
           <button
             type="button"
             className="pf-export-card"
             disabled={regCount === 0}
+            aria-disabled={regCount === 0}
+            title={regCount === 0 ? 'No selected policies have exportable HKLM/HKCU registry entries' : undefined}
             onClick={() =>
-              downloadTextFile(
+              handleDownload(
                 'policyforge-baseline.reg',
                 generateRegBundle(policies),
                 'text/plain;charset=utf-8',
@@ -130,15 +187,21 @@ export default function BaselineDrawer({
               <strong>Registry (.reg)</strong>
               <Download size={14} style={{ marginLeft: 'auto' }} />
             </div>
-            <span>{regCount} with HKLM/HKCU registry entries</span>
+            <span>
+              {regCount === 0
+                ? '0 of ' + policies.length + ' — unavailable'
+                : `${regCount} with HKLM/HKCU registry entries`}
+            </span>
           </button>
 
           <button
             type="button"
             className="pf-export-card"
             disabled={intuneCount === 0}
+            aria-disabled={intuneCount === 0}
+            title={intuneCount === 0 ? 'No selected policies have direct Intune OMA-URI mappings' : undefined}
             onClick={() =>
-              downloadTextFile(
+              handleDownload(
                 'policyforge-intune.csv',
                 generateIntuneCsv(policies),
                 'text/csv;charset=utf-8',
@@ -150,7 +213,11 @@ export default function BaselineDrawer({
               <strong>Intune CSV (.csv)</strong>
               <Download size={14} style={{ marginLeft: 'auto' }} />
             </div>
-            <span>{intuneCount} with direct OMA-URI mappings</span>
+            <span>
+              {intuneCount === 0
+                ? '0 of ' + policies.length + ' — unavailable'
+                : `${intuneCount} with direct OMA-URI mappings`}
+            </span>
           </button>
         </div>
 
@@ -159,22 +226,30 @@ export default function BaselineDrawer({
         </p>
 
         <div className="pf-basket-list">
-          {policies.map((p) => (
-            <div key={p.id} className="pf-basket-item">
-              <span className="pf-policy-id" style={{ minWidth: 76 }}>{p.id}</span>
-              <span className="pf-list-name" style={{ flex: 1 }}>{p.name}</span>
-              <RiskBadge risk={p.risk_level} />
-              <button
-                type="button"
-                className="pf-icon-btn"
-                onClick={() => onRemove(p.id)}
-                aria-label={`Remove ${p.id} from baseline`}
-                style={{ width: 28, height: 28 }}
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          ))}
+          {policies.map((p) => {
+            const mappable = hasMachineMapping(p);
+            return (
+              <div key={p.id} className="pf-basket-item">
+                <span className="pf-policy-id" style={{ minWidth: 76 }}>{p.id}</span>
+                <span className="pf-list-name" style={{ flex: 1 }}>
+                  {p.name}
+                  {!mappable && (
+                    <span className="pf-unmappable-note"> — security-template only</span>
+                  )}
+                </span>
+                <RiskBadge risk={p.risk_level} />
+                <button
+                  type="button"
+                  className="pf-icon-btn"
+                  onClick={() => onRemove(p.id)}
+                  aria-label={`Remove ${p.id} from baseline`}
+                  style={{ width: 32, height: 32 }}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
 

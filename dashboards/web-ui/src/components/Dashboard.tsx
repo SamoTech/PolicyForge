@@ -5,6 +5,7 @@ import Fuse from 'fuse.js';
 import { PackageCheck, Search, X } from 'lucide-react';
 import {
   hasDirectOmaUri,
+  hasMachineMapping,
   RISK_ORDER,
   type Policy,
   type RiskLevel,
@@ -65,16 +66,35 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
     }
   }, [basketIds]);
 
-  const toggleBasket = useCallback((id: string) => {
+  const policyMap = useMemo(
+    () => new Map(policies.map((p) => [p.id, p])),
+    [policies],
+  );
+
+  const toggleBasket = useCallback(
+    (id: string) => {
+      setBasketIds((prev) => {
+        if (prev.includes(id)) return prev.filter((item) => item !== id);
+        const target = policyMap.get(id);
+        if (!target || !hasMachineMapping(target)) return prev;
+        return [...prev, id];
+      });
+    },
+    [policyMap],
+  );
+
+  const keepUsableBasket = useCallback(() => {
     setBasketIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+      prev.filter((id) => {
+        const p = policyMap.get(id);
+        return Boolean(p && hasMachineMapping(p));
+      }),
     );
-  }, []);
+  }, [policyMap]);
 
   const basketPolicies = useMemo(() => {
-    const map = new Map(policies.map((p) => [p.id, p]));
-    return basketIds.map((id) => map.get(id)).filter((p): p is Policy => Boolean(p));
-  }, [basketIds, policies]);
+    return basketIds.map((id) => policyMap.get(id)).filter((p): p is Policy => Boolean(p));
+  }, [basketIds, policyMap]);
 
   // Sync sidebar open state with viewport breakpoint (SSR-safe)
   useEffect(() => {
@@ -89,13 +109,14 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Restore initial filter/policy state from URL query params once on mount
+  // Restore initial filter/policy/basket state from URL query params once on mount
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const q = params.get('q');
     const risk = params.get('risk');
     const cat = params.get('cat');
     const pol = params.get('policy');
+    const basket = params.get('basket');
     if (q) setQuery(q);
     if (risk) {
       const valid = risk
@@ -108,7 +129,16 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
       const found = policies.find((p) => p.id.toLowerCase() === pol.toLowerCase());
       if (found) setSelectedPolicy(found);
     }
-  }, [policies]);
+    if (basket) {
+      const validIds = basket
+        .split(',')
+        .map((id) => id.trim().toUpperCase())
+        .filter((id) => policyMap.has(id));
+      if (validIds.length > 0) {
+        setBasketIds([...new Set(validIds)]);
+      }
+    }
+  }, [policies, policyMap]);
 
   // Keep URL query params in sync for shareable searches & policies
   useEffect(() => {
@@ -508,6 +538,7 @@ export default function Dashboard({ policies }: { policies: Policy[] }) {
           policies={basketPolicies}
           onClose={() => setBasketOpen(false)}
           onRemove={toggleBasket}
+          onKeepUsable={keepUsableBasket}
           onClear={() => setBasketIds([])}
         />
       )}
