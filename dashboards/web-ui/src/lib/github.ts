@@ -1,8 +1,10 @@
 // Server-only — never import this in 'use client' components.
+import { execFileSync } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Policy } from './policy-types';
 import { parsePolicyMarkdown } from './parser';
+import fallbackPolicyDates from './policy-dates.json' with { type: 'json' };
 
 const OWNER = 'SamoTech';
 const REPO = 'PolicyForge';
@@ -140,3 +142,53 @@ export async function fetchAllPolicies(): Promise<Policy[]> {
 export async function getCategories(policies: Policy[]): Promise<string[]> {
   return [...new Set(policies.map((p) => p.category))].sort();
 }
+
+let cachedGitDates: Record<string, string> | null = null;
+
+function readLiveGitPolicyDates(): Record<string, string> {
+  if (cachedGitDates) return cachedGitDates;
+  const map: Record<string, string> = {};
+  const repoRoots = [path.resolve(process.cwd(), '../..'), process.cwd()];
+  for (const cwd of repoRoots) {
+    try {
+      const out = execFileSync(
+        'git',
+        ['log', '--format=COMMIT %cI', '--name-only', '--', 'policies/'],
+        { cwd, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
+      );
+      let current = '';
+      for (const line of out.split('\n')) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        if (trimmed.startsWith('COMMIT ')) {
+          current = trimmed.slice(7).trim();
+          continue;
+        }
+        if (trimmed.startsWith('policies/') && trimmed.endsWith('.md') && !map[trimmed] && current) {
+          map[trimmed] = current;
+        }
+      }
+      if (Object.keys(map).length > 0) break;
+    } catch {
+      // Git unavailable or shallow clone without history; fallback map will cover missing paths.
+    }
+  }
+  cachedGitDates = map;
+  return map;
+}
+
+/** Return the real git last-modified ISO timestamp for each policy (keyed by policy ID). */
+export function getPolicyLastModifiedMap(policies: Policy[]): Map<string, string> {
+  const liveDates = readLiveGitPolicyDates();
+  const fallbackDates = fallbackPolicyDates as Record<string, string>;
+  const result = new Map<string, string>();
+  const prefix = `${HTML_BASE}/`;
+
+  for (const p of policies) {
+    const relPath = p.source_url.startsWith(prefix) ? p.source_url.slice(prefix.length) : '';
+    const date = (relPath && (liveDates[relPath] || fallbackDates[relPath])) || '2026-04-18T00:00:00Z';
+    result.set(p.id, date);
+  }
+  return result;
+}
+

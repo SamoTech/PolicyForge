@@ -122,10 +122,8 @@ export default function PolicyModal({
     }
   };
 
-  const shareUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname}?policy=${encodeURIComponent(policy.id)}`
-      : `https://ms-gpo.vercel.app/?policy=${encodeURIComponent(policy.id)}`;
+  const policyPagePath = `/policies/${encodeURIComponent(policy.id)}/`;
+  const shareUrl = `https://ms-gpo.vercel.app${policyPagePath}`;
 
   return (
     <dialog
@@ -302,6 +300,16 @@ export default function PolicyModal({
             {copiedKey === 'link' ? <Check size={13} /> : <Link2 size={13} />}
             {copiedKey === 'link' ? 'Link Copied' : 'Copy Link'}
           </button>
+          <a
+            href={policyPagePath}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pf-secondary-btn"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', fontSize: 12.5, textDecoration: 'none' }}
+          >
+            Open Page
+            <ExternalLink size={12} strokeWidth={2} aria-hidden="true" />
+          </a>
         </div>
 
         <a
