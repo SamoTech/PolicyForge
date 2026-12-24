@@ -14,6 +14,7 @@ import {
   type PolicyCardData,
   type RiskLevel,
 } from '@/lib/policy-types';
+import { BASELINE_PACKS, resolvePackPolicyIds } from '@/lib/packs';
 import PolicyHeader from './PolicyHeader';
 import PolicySidebar from './PolicySidebar';
 import StatsBar from './StatsBar';
@@ -402,6 +403,17 @@ export default function Dashboard({ initialCards, initialStats }: DashboardProps
     setOnlyMitre(false);
   }, []);
 
+  const loadPack = useCallback(
+    (packId: string) => {
+      if (!fullPolicies) return;
+      const ids = resolvePackPolicyIds(packId, fullPolicies);
+      if (ids.length === 0) return;
+      setBasketIds(ids);
+      setBasketOpen(true);
+    },
+    [fullPolicies],
+  );
+
   const hasFilters =
     Boolean(query.trim()) ||
     selectedRisks.length > 0 ||
@@ -498,6 +510,25 @@ export default function Dashboard({ initialCards, initialStats }: DashboardProps
               </label>
             )}
           </div>
+
+          {!query.trim() && (
+            <div className="pf-packs-bar" aria-label="One-click baseline packs" data-testid="baseline-packs">
+              <span className="pf-packs-label">Quick Packs:</span>
+              {BASELINE_PACKS.map((pack) => (
+                <button
+                  key={pack.id}
+                  type="button"
+                  className="pf-pack-btn"
+                  title={pack.description}
+                  disabled={!fullPolicies}
+                  onClick={() => loadPack(pack.id)}
+                >
+                  <PackageCheck size={13} aria-hidden="true" />
+                  {pack.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {hasFilters && (
             <div className="pf-active-pills" aria-label="Active filters">
