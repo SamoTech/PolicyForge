@@ -1525,3 +1525,117 @@ html {
     overflow-wrap: anywhere;
   }
 }
+
+/* ── P2 interactive tool pages (/lookup/, /translate/, /compare/, /weekly/) ── */
+.pf-tool-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pf-lookup-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.pf-example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pf-chip-btn {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  padding: 5px 10px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-chip-btn:hover {
+  border-color: var(--primary-border);
+  color: var(--primary-text);
+}
+.pf-warn-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid light-dark(rgba(217, 119, 6, 0.35), rgba(251, 191, 36, 0.35));
+  background: light-dark(rgba(217, 119, 6, 0.08), rgba(251, 191, 36, 0.12));
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.pf-empty-box {
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 22px 18px;
+  margin-top: 8px;
+}
+.pf-result-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pf-result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.pf-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pf-result-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-text);
+  text-decoration: none;
+}
+.pf-result-link:hover {
+  text-decoration: underline;
+}
+.pf-match-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.pf-kv-block {
+  margin-top: 10px;
+}
+.pf-mini-pre {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.pf-mini-pre code {
+  background: none !important;
+  padding: 0 !important;
+}

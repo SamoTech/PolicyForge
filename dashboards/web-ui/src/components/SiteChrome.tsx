@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 const NAV = [
   { href: '/', label: 'Policies' },
+  { href: '/lookup/', label: 'Lookup' },
   { href: '/tool/', label: 'Windows Tool' },
   { href: '/guide/', label: 'Guide' },
   { href: '/faq/', label: 'FAQ' },

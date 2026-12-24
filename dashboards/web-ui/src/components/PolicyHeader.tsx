@@ -132,6 +132,7 @@ export default function PolicyHeader({
         </button>
 
         <nav className="pf-header-links" aria-label="Site">
+          <a href="/lookup/">Lookup</a>
           <a href="/tool/">Windows Tool</a>
           <a href="/guide/">Guide</a>
           <a href="/about/">About</a>
