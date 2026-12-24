@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { AlertTriangle, Download, FileCode2, FileSpreadsheet, FileText, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Download, FileCode2, FileSpreadsheet, FileText, Shield, Trash2, X } from 'lucide-react';
 import {
   hasDirectOmaUri,
   hasExportableRegistry,
@@ -13,6 +13,7 @@ import {
 import {
   downloadTextFile,
   generateIntuneCsv,
+  generateLgpoBundle,
   generatePowerShellBundle,
   generateRegBundle,
 } from '@/lib/exporter';
@@ -217,6 +218,32 @@ export default function BaselineDrawer({
               {intuneCount === 0
                 ? '0 of ' + policies.length + ' — unavailable'
                 : `${intuneCount} with direct OMA-URI mappings`}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="pf-export-card"
+            disabled={regCount === 0}
+            aria-disabled={regCount === 0}
+            title={regCount === 0 ? 'No selected policies have exportable HKLM/HKCU registry entries for LGPO.exe' : undefined}
+            onClick={() =>
+              handleDownload(
+                'policyforge-baseline.lgpo.txt',
+                generateLgpoBundle(policies),
+                'text/plain;charset=utf-8',
+              )
+            }
+          >
+            <div className="pf-export-head">
+              <Shield size={18} />
+              <strong>LGPO.exe (.txt)</strong>
+              <Download size={14} style={{ marginLeft: 'auto' }} />
+            </div>
+            <span>
+              {regCount === 0
+                ? '0 of ' + policies.length + ' — unavailable'
+                : `${regCount} ready for LGPO.exe /t`}
             </span>
           </button>
         </div>

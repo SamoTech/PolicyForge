@@ -96,6 +96,67 @@ export function generateRegBundle(policies: Policy[]): string | null {
   return sections.join('\n');
 }
 
+/** Generate a Microsoft Security Compliance Toolkit LGPO.exe text file (`LGPO.exe /t <file>`), or null if none map. */
+export function generateLgpoBundle(policies: Policy[]): string | null {
+  const blocks: string[] = [];
+  const skipped: string[] = [];
+  let includedCount = 0;
+
+  for (const p of policies) {
+    const entries = parseRegEntries(p);
+    const rawPath = p.registry_path.trim().replace(/^\[+|\]+$/g, '');
+    const hiveMatch = rawPath.match(/^(HKLM|HKEY_LOCAL_MACHINE|HKCU|HKEY_CURRENT_USER)\\(.+)$/i);
+    if (entries.length === 0 || !hiveMatch) {
+      skipped.push(p.id);
+      continue;
+    }
+
+    const scope = /^HKCU|^HKEY_CURRENT_USER/i.test(hiveMatch[1]) ? 'User' : 'Computer';
+    const subKey = hiveMatch[2];
+    const policyLines: string[] = [];
+
+    for (const e of entries) {
+      const cleanName = e.name.trim().replace(/^["'`]+|["'`]+$/g, '');
+      if (!cleanName) continue;
+      const dw = e.regLine.match(/=dword:([0-9a-f]{8})$/i);
+      const sz = e.regLine.match(/="([^"]*)"$/);
+      if (dw) {
+        const dec = Number.parseInt(dw[1], 16);
+        policyLines.push(scope, subKey, cleanName, `DWORD:${dec}`, '');
+      } else if (sz) {
+        const inner = sz[1].replace(/\\\\/g, '\\').replace(/\\"/g, '"');
+        const innerDw = inner.match(/^dword:([0-9a-f]{1,8})$/i);
+        if (innerDw) {
+          policyLines.push(scope, subKey, cleanName, `DWORD:${Number.parseInt(innerDw[1], 16)}`, '');
+        } else {
+          policyLines.push(scope, subKey, cleanName, `SZ:${inner}`, '');
+        }
+      }
+    }
+
+    if (policyLines.length > 0) {
+      includedCount++;
+      blocks.push(`; ${p.id} — ${p.name}`, ...policyLines);
+    } else {
+      skipped.push(p.id);
+    }
+  }
+
+  if (includedCount === 0) return null;
+
+  const header: string[] = [
+    '; PolicyForge Microsoft LGPO.exe Baseline File',
+    '; Apply with Microsoft Security Compliance Toolkit: LGPO.exe /t policyforge-baseline.lgpo.txt',
+    `; Included : ${includedCount} of ${policies.length} selected ${policies.length === 1 ? 'policy' : 'policies'}`,
+    ...(skipped.length > 0 ? [`; SKIPPED (no enforcement data): ${skipped.join(', ')}`] : []),
+    '; Source   : https://ms-gpo.vercel.app',
+    '; Always test in a pilot ring / staging OU before production rollout.',
+    '',
+  ];
+
+  return [...header, ...blocks].join('\n');
+}
+
 function csvCell(value: string): string {
   const safe = value.replace(/"/g, '""');
   return `"${safe}"`;
