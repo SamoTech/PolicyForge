@@ -1485,6 +1485,25 @@ html {
 }
 
 @media (max-width: 640px) {
+  :root {
+    --header-h: 98px;
+  }
+  .pf-header {
+    height: auto;
+    min-height: var(--header-h);
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    row-gap: 8px;
+  }
+  .pf-search-wrap {
+    order: 10;
+    flex: 1 0 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .pf-search-input {
+    padding-right: 36px;
+  }
   .pf-main.has-basket {
     padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
   }
