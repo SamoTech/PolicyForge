@@ -100,11 +100,13 @@ export default function ComplianceClient({
         </div>
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 14 }}>
-          <div className="pf-lookup-input-wrap" style={{ flex: '1 1 260px' }}>
-            <Search size={15} className="pf-lookup-icon" aria-hidden="true" />
+          <div className="pf-search-wrap" style={{ flex: '1 1 260px', maxWidth: 'none' }}>
+            <span className="pf-search-icon" aria-hidden="true">
+              <Search size={15} strokeWidth={2} />
+            </span>
             <input
               type="search"
-              className="pf-lookup-input"
+              className="pf-search-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Filter ${active.shortName} policies by ID, title, or control reference…`}
