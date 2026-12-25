@@ -1,28 +1,71 @@
 import type { Metadata } from 'next';
 import SiteChrome from '@/components/SiteChrome';
+import { fetchAllPolicies } from '@/lib/github';
+import { extractAuditChecks } from '@/lib/audit';
+import { hasDirectOmaUri } from '@/lib/policy-types';
 
 export const metadata: Metadata = {
   title: 'FAQ — PolicyForge',
-  description: 'Common questions about PolicyForge: safety, licensing, supported Windows versions, and contributing.',
+  description:
+    'Common questions about PolicyForge: Windows audit safety, GPO to Intune OMA-URI conversion, safe PowerShell rollback, CIS/DISA STIG/MITRE ATT&CK coverage, and MIT licensing.',
   alternates: { canonical: '/faq/' },
 };
 
-const FAQ: [string, string][] = [
-  ['What is PolicyForge?', 'A searchable, open-source library of 200+ Windows security policies. Each one lists the Group Policy path, registry key, Intune OMA-URI, PowerShell enforce/verify snippets, MITRE ATT&CK mapping and risk level.'],
-  ['Is it safe to run the audit tool?', 'Yes. It is read-only and offline. It only reads registry values and writes a report to your Desktop. You can read the full script before running it.'],
-  ['Will applying policies break things?', 'Some can (for example blocking legacy protocols). Always pilot on a test machine or group first. Each policy page notes risk and has a Verify command.'],
-  ['Which Windows versions are covered?', 'Windows 10, Windows 11 and Windows Server. The “Applies to” field on each policy gives specifics.'],
-  ['Do you collect my data?', 'No accounts and no uploads. The site uses privacy-friendly Vercel Analytics for anonymous page views. See the Privacy page.'],
-  ['How do I contribute a policy?', 'Open a pull request on GitHub following POLICY_SCHEMA.json and CONTRIBUTING.md. CI validates every policy file.'],
-  ['What license is it under?', 'MIT. Free for personal and commercial use.'],
-];
+export default async function FaqPage() {
+  const policies = await fetchAllPolicies();
+  const auditChecks = extractAuditChecks(policies);
+  const auditPolicies = new Set(auditChecks.map((c) => c.id)).size;
+  const omaCount = policies.filter((p) => hasDirectOmaUri(p.oma_uri)).length;
 
-export default function FaqPage() {
+  const FAQ: [string, string][] = [
+    [
+      'What is PolicyForge?',
+      `PolicyForge is a free, open-source (MIT) library of ${policies.length} Windows security policies across 25 categories. Each policy documents the Group Policy path, registry key, direct Microsoft Intune OMA-URI where available (${omaCount} policies), PowerShell enforce/verify snippets, compliance references, MITRE ATT&CK mapping, and calibrated risk level.`,
+    ],
+    [
+      'Is it safe to run the PolicyForge Windows Audit Tool?',
+      `Yes. PolicyForge-Audit.ps1 is strictly read-only and runs offline. It checks ${auditPolicies} policies (${auditChecks.length} registry and read-only secedit checks) without modifying Windows, writes an HTML report and CSV to your Desktop, and publishes a build-time SHA-256 hash on /tool/ as well as verified releases on GitHub and PowerShell Gallery.`,
+    ],
+    [
+      'How do I convert a Windows Group Policy (GPO) to a Microsoft Intune OMA-URI?',
+      `Open the GPO to Intune Translator (/translate/), search by policy name or registry path, and copy the verified OMA-URI, data type, and custom-profile JSON snippet. PolicyForge honestly flags policies with no direct CSP equivalent instead of inventing mappings.`,
+    ],
+    [
+      'How do I safely roll back hardened Windows registry settings?',
+      'In the Baseline Exporter, download the Safe Rollback Script (.rollback.ps1). It supports PowerShell -WhatIf dry-run previews and automatically runs reg.exe export to back up every touched key into $env:TEMP before removing enforced registry values.',
+    ],
+    [
+      'How can I audit or compare policies against CIS Benchmarks, DISA STIG, or MITRE ATT&CK?',
+      'Use the Compliance Framework Matrix (/compliance/) to filter by CIS, DISA STIG, Microsoft Security Baseline, NIST SP 800, Essential Eight, PCI-DSS, or HIPAA, or open the MITRE ATT&CK Defense Matrix (/mitre/) to map controls by adversary tactic and technique. You can also drop a .reg export, gpresult /h HTML report, or Audit CSV into /compare/ locally in your browser to generate a 1-page PDF report.',
+    ],
+    [
+      'Will applying policies break legacy applications?',
+      'Some strict controls (such as disabling TLS 1.0/1.1, SMBv1, PowerShell v2, or RC4 Kerberos) can impact legacy services. Always pilot in a staging OU or test VM first, review the Verify tab, and keep the generated .rollback.ps1 handy.',
+    ],
+    [
+      'Which Windows versions are covered?',
+      'Windows 10, Windows 11, and Windows Server (plus Microsoft Defender, Microsoft Edge, Microsoft Office, and Active Directory Domain Controllers). The "Applies to" field on each policy page lists exact OS scope.',
+    ],
+    [
+      'Do you collect or upload my files or registry data?',
+      'No accounts, no backend database, and zero file uploads. The Config Compare tool (/compare/) and PDF report generator run 100% client-side in your browser. The site uses privacy-friendly Vercel Analytics for anonymous page views only.',
+    ],
+    [
+      'How do I contribute a policy and what license is it under?',
+      'PolicyForge is 100% free for personal and commercial use under the MIT License. Open a pull request on GitHub following POLICY_SCHEMA.json and CONTRIBUTING.md — automated CI validates every policy file.',
+    ],
+  ];
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    mainEntity: FAQ.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
   };
+
   return (
     <SiteChrome title="Frequently asked questions">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

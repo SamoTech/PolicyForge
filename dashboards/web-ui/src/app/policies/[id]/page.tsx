@@ -33,17 +33,28 @@ export async function generateMetadata({
   if (!policy) return { title: 'Policy Not Found — PolicyForge' };
 
   const desc = getPolicySummary(policy);
+  const enPath = `/policies/${encodeURIComponent(policy.id)}/`;
+  const hasArabic = ARABIC_TOP_20_IDS.has(policy.id);
 
   return {
     title: `${policy.id}: ${policy.name} — PolicyForge`,
     description: desc.slice(0, 160),
     alternates: {
-      canonical: `/policies/${encodeURIComponent(policy.id)}/`,
+      canonical: enPath,
+      ...(hasArabic
+        ? {
+            languages: {
+              en: enPath,
+              ar: `/ar/policies/${encodeURIComponent(policy.id)}/`,
+              'x-default': enPath,
+            },
+          }
+        : {}),
     },
     openGraph: {
       title: `${policy.id}: ${policy.name} — PolicyForge`,
       description: desc.slice(0, 160),
-      url: `https://ms-gpo.vercel.app/policies/${encodeURIComponent(policy.id)}/`,
+      url: `https://ms-gpo.vercel.app${enPath}`,
       type: 'article',
     },
   };
@@ -75,26 +86,107 @@ export default async function PolicyDetailPage({
   const summary = getPolicySummary(policy);
   const canonicalUrl = `https://ms-gpo.vercel.app/policies/${encodeURIComponent(policy.id)}/`;
 
+  // Related policies by shared MITRE ATT&CK techniques or category (excluding self & direct neighbors)
+  const excludeIds = new Set([policy.id, prevPolicy?.id, nextPolicy?.id].filter(Boolean));
+  const mitreSet = new Set(policy.mitre.map((m) => m.toUpperCase()));
+  const relatedPolicies = policies
+    .filter((p) => !excludeIds.has(p.id))
+    .map((p) => {
+      const sharedMitre = p.mitre.filter((m) => mitreSet.has(m.toUpperCase())).length;
+      const sameCat = p.category === policy.category ? 1 : 0;
+      return { policy: p, score: sharedMitre * 3 + sameCat };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || a.policy.id.localeCompare(b.policy.id))
+    .slice(0, 4)
+    .map((item) => item.policy);
+
+  // Factual AEO Q&A derived strictly from this policy's verified fields
+  const faqEntities: Array<{ '@type': string; name: string; acceptedAnswer: { '@type': string; text: string } }> = [];
+  if (policy.registry_path || policy.policy_path) {
+    const parts: string[] = [];
+    if (policy.policy_path) parts.push(`Group Policy path: ${policy.policy_path}.`);
+    if (policy.registry_path) {
+      const val = policy.registry_value ? ` (${policy.registry_value.replace(/\s+/g, ' ').trim()})` : '';
+      parts.push(`Registry key: ${policy.registry_path}${val}.`);
+    }
+    faqEntities.push({
+      '@type': 'Question',
+      name: `How do you configure ${policy.name} (${policy.id}) in Windows?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: parts.join(' '),
+      },
+    });
+  }
+  faqEntities.push({
+    '@type': 'Question',
+    name: `Does ${policy.id} (${policy.name}) have a Microsoft Intune OMA-URI?`,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: hasOma
+        ? `Yes. The documented Microsoft Intune OMA-URI is ${policy.oma_uri.trim()}.`
+        : `No direct Microsoft Intune OMA-URI mapping is documented for ${policy.id} in PolicyForge yet; configure it via Group Policy, PowerShell, or LGPO.exe.`,
+    },
+  });
+  if (policy.mitre.length > 0) {
+    faqEntities.push({
+      '@type': 'Question',
+      name: `Which MITRE ATT&CK techniques does ${policy.id} help mitigate?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `${policy.id} (${policy.name}) is mapped to MITRE ATT&CK ${policy.mitre.join(', ')} and carries a ${policy.risk_level} risk rating in PolicyForge.`,
+      },
+    });
+  }
+
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    identifier: policy.id,
-    headline: `${policy.id}: ${policy.name}`,
-    description: summary,
-    url: canonicalUrl,
-    dateModified,
-    articleSection: policy.category,
-    author: {
-      '@type': 'Person',
-      name: 'Ossama Hashim',
-      url: 'https://ossama-hashim.web.app',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'PolicyForge',
-      url: 'https://ms-gpo.vercel.app',
-    },
-    license: 'https://github.com/SamoTech/PolicyForge/blob/main/LICENSE',
+    '@graph': [
+      {
+        '@type': 'TechArticle',
+        identifier: policy.id,
+        headline: `${policy.id}: ${policy.name}`,
+        description: summary,
+        url: canonicalUrl,
+        dateModified,
+        articleSection: policy.category,
+        keywords: [policy.id, policy.category, `${policy.risk_level} Risk`, 'Windows Group Policy', ...policy.mitre, ...policy.compliance].join(', '),
+        isPartOf: { '@id': 'https://ms-gpo.vercel.app/#website' },
+        author: {
+          '@type': 'Person',
+          name: 'Ossama Hashim',
+          url: 'https://ossama-hashim.web.app',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'PolicyForge',
+          url: 'https://ms-gpo.vercel.app',
+        },
+        license: 'https://github.com/SamoTech/PolicyForge/blob/main/LICENSE',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ms-gpo.vercel.app/' },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: policy.category,
+            item: `https://ms-gpo.vercel.app/?cat=${encodeURIComponent(policy.category)}`,
+          },
+          { '@type': 'ListItem', position: 3, name: policy.id, item: canonicalUrl },
+        ],
+      },
+      ...(faqEntities.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              mainEntity: faqEntities,
+            },
+          ]
+        : []),
+    ],
   };
 
   return (
@@ -232,6 +324,29 @@ export default async function PolicyDetailPage({
       <p className="pf-staging-note" style={{ marginTop: 20 }}>
         Always test policy changes in a staging OU or pilot ring before deploying to production endpoints.
       </p>
+
+      {relatedPolicies.length > 0 && (
+        <section aria-label="Related security policies" style={{ marginTop: 24 }}>
+          <h2 style={{ fontSize: '1.05rem', marginBottom: 10 }}>Related Security Policies</h2>
+          <div className="pf-meta-grid">
+            {relatedPolicies.map((rp) => (
+              <Link
+                key={rp.id}
+                href={`/policies/${encodeURIComponent(rp.id)}/`}
+                className="pf-meta-box"
+                style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <code className="pf-policy-id" style={{ fontSize: 11 }}>{rp.id}</code>
+                  <RiskBadge risk={rp.risk_level} />
+                </div>
+                <div style={{ fontWeight: 600, fontSize: 13.5, lineHeight: 1.35 }}>{rp.name}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{rp.category}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <nav aria-label="Category pagination" className="pf-policy-pager">
         <div>

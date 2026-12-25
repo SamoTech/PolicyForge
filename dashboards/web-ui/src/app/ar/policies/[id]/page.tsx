@@ -35,6 +35,7 @@ export async function generateMetadata({
       languages: {
         ar: canonical,
         en: `/policies/${encodeURIComponent(entry.policy.id)}/`,
+        'x-default': `/policies/${encodeURIComponent(entry.policy.id)}/`,
       },
     },
   };

@@ -12,9 +12,9 @@ import {
 } from '@/lib/audit';
 
 export const metadata: Metadata = {
-  title: 'Windows Audit Tool — PolicyForge',
+  title: 'Windows Audit Tool (PolicyForge-Audit.ps1) — PolicyForge',
   description:
-    'Read-only PowerShell tool that checks your Windows PC against 100+ PolicyForge policies (220+ registry and read-only secedit checks). Download, verify SHA256, or install from PowerShell Gallery.',
+    'Free, strictly read-only PowerShell security audit script checking 123+ Windows policies (249 registry & read-only secedit checks). Verify SHA-256 or install from PowerShell Gallery.',
   alternates: { canonical: '/tool/' },
 };
 
@@ -29,11 +29,40 @@ export default async function ToolPage() {
   const url = 'https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1';
   const releaseUrl = `https://github.com/SamoTech/PolicyForge/releases/tag/${AUDIT_RELEASE_TAG}`;
 
+  const softwareJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'PolicyForge Audit for Windows',
+    alternateName: 'PolicyForge-Audit',
+    applicationCategory: 'SecurityApplication',
+    operatingSystem: 'Windows 10, Windows 11, Windows Server',
+    softwareVersion: AUDIT_TOOL_VERSION,
+    url: 'https://ms-gpo.vercel.app/tool/',
+    downloadUrl: url,
+    license: 'https://github.com/SamoTech/PolicyForge/blob/main/LICENSE',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    author: {
+      '@type': 'Person',
+      name: 'Ossama Hashim',
+      url: 'https://ossama-hashim.web.app',
+    },
+    description: `Strictly read-only PowerShell security audit script checking ${policyCount} Windows policies (${checks.length} automated registry and read-only secedit checks) offline with SHA-256 verification.`,
+  };
+
   return (
     <SiteChrome
       title={`PolicyForge Audit for Windows (v${AUDIT_TOOL_VERSION})`}
       lead={`Checks ${policyCount} policies (${checks.length} automated checks) out of ${policies.length} documented policies in about 10 seconds. Strictly read-only: it never changes your system.`}
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
+      />
       <p className="pf-staging-note" style={{ marginBottom: 18 }}>
         <strong>Coverage:</strong> {policyCount} of {policies.length} documented policies ({regCount} registry checks + {secCount} read-only <code>secedit /export</code> Account Policy checks). Run PowerShell as Administrator to include the <code>secedit</code> checks and full HKLM visibility.
       </p>

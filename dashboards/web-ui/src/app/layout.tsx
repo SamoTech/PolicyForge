@@ -49,6 +49,27 @@ export const metadata: Metadata = {
       'Search 232 Windows security baselines and export ready-to-run PowerShell, Registry, LGPO.exe, rollback, and Intune OMA-URI baselines.',
     images: ['/og-image.jpg'],
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
+  },
+  alternates: {
+    types: {
+      'application/rss+xml': [
+        { url: '/weekly/feed.xml', title: 'PolicyForge — Policy of the Week RSS' },
+      ],
+      'text/plain': [
+        { url: '/llms.txt', title: 'PolicyForge LLM Context (llms.txt)' },
+      ],
+    },
+  },
   icons: {
     icon: '/favicon.svg',
   },

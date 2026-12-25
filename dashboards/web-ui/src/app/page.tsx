@@ -1,5 +1,6 @@
 // Server Component — passes only the first 40 lightweight policy cards + precomputed stats
 // so initial HTML stays well under 150 KB; Dashboard fetches /data/policies.json after first paint.
+import type { Metadata } from 'next';
 import { fetchAllPolicies } from '@/lib/github';
 import { extractAuditChecks } from '@/lib/audit';
 import {
@@ -12,6 +13,17 @@ import {
   type RiskLevel,
 } from '@/lib/policy-types';
 import Dashboard from '@/components/Dashboard';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+    languages: {
+      en: '/',
+      ar: '/ar/',
+      'x-default': '/',
+    },
+  },
+};
 
 const INITIAL_CARD_COUNT = 40;
 
@@ -58,5 +70,59 @@ export default async function Home() {
     can_export: hasMachineMapping(p),
   }));
 
-  return <Dashboard initialCards={initialCards} initialStats={initialStats} />;
+  const homeJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': 'https://ms-gpo.vercel.app/#website',
+        name: 'PolicyForge',
+        url: 'https://ms-gpo.vercel.app/',
+        description: `Open-source Windows security policy library (${policies.length} policies) with Group Policy paths, registry keys, Intune OMA-URIs, MITRE ATT&CK mappings, and a read-only Windows audit tool.`,
+        inLanguage: ['en', 'ar'],
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: 'https://ms-gpo.vercel.app/?q={search_term_string}',
+          'query-input': 'required name=search_term_string',
+        },
+      },
+      {
+        '@type': 'Dataset',
+        '@id': 'https://ms-gpo.vercel.app/#dataset',
+        name: 'PolicyForge Windows Security Policy Dataset',
+        description: `${policies.length} Windows 10, Windows 11, Windows Server, Defender, Edge, and Office security policies mapped to Group Policy, Registry, PowerShell, Intune OMA-URI (${intuneCount} direct), and MITRE ATT&CK (${mitreCount} mapped).`,
+        url: 'https://ms-gpo.vercel.app/',
+        license: 'https://github.com/SamoTech/PolicyForge/blob/main/LICENSE',
+        isAccessibleForFree: true,
+        creator: {
+          '@type': 'Person',
+          name: 'Ossama Hashim',
+          url: 'https://ossama-hashim.web.app',
+          sameAs: ['https://github.com/SamoTech/PolicyForge', 'https://ossama-hashim.web.app'],
+        },
+        distribution: [
+          {
+            '@type': 'DataDownload',
+            encodingFormat: 'application/json',
+            contentUrl: 'https://ms-gpo.vercel.app/data/policies.json',
+          },
+          {
+            '@type': 'DataDownload',
+            encodingFormat: 'text/plain',
+            contentUrl: 'https://ms-gpo.vercel.app/llms-full.txt',
+          },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
+      <Dashboard initialCards={initialCards} initialStats={initialStats} />
+    </>
+  );
 }
