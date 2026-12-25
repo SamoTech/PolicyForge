@@ -36,6 +36,7 @@ const HOME_PRIMARY_LINKS = [
 ];
 
 const HOME_MORE_LINKS = [
+  { href: '/mitre/', label: 'MITRE ATT&CK Matrix' },
   { href: '/weekly/', label: 'Policy of the Week' },
   { href: '/guide/', label: 'Deployment Guide' },
   { href: '/faq/', label: 'FAQ' },

@@ -23,6 +23,7 @@ const PRIMARY_EN: NavLinkItem[] = [
 ];
 
 const MORE_EN: NavLinkItem[] = [
+  { href: '/mitre/', label: 'MITRE ATT&CK Matrix' },
   { href: '/weekly/', label: 'Policy of the Week' },
   { href: '/guide/', label: 'Deployment Guide' },
   { href: '/faq/', label: 'FAQ' },
@@ -40,6 +41,7 @@ const PRIMARY_AR: NavLinkItem[] = [
 ];
 
 const MORE_AR: NavLinkItem[] = [
+  { href: '/mitre/', label: 'مصفوفة MITRE ATT&CK' },
   { href: '/translate/', label: 'مترجم Intune' },
   { href: '/compliance/', label: 'أطر الامتثال' },
   { href: '/weekly/', label: 'سياسة الأسبوع' },

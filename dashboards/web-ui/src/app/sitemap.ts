@@ -13,15 +13,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: `${SITE}/`,
-      lastModified: new Date('2026-12-24T00:00:00Z'),
+      lastModified: new Date('2026-12-25T00:00:00Z'),
       changeFrequency: 'weekly',
       priority: 1,
     },
-    ...(['lookup', 'translate', 'compare', 'compliance', 'weekly', 'ar', 'tool', 'guide', 'faq', 'about', 'privacy'] as const).map((slug) => ({
+    ...(['lookup', 'translate', 'compare', 'compliance', 'mitre', 'weekly', 'ar', 'tool', 'guide', 'faq', 'about', 'privacy'] as const).map((slug) => ({
       url: `${SITE}/${slug}/`,
-      lastModified: new Date('2026-12-24T00:00:00Z'),
+      lastModified: new Date('2026-12-25T00:00:00Z'),
       changeFrequency: slug === 'weekly' ? ('weekly' as const) : ('monthly' as const),
-      priority: slug === 'tool' || slug === 'lookup' || slug === 'translate' || slug === 'compare' || slug === 'compliance' || slug === 'weekly' || slug === 'ar' ? 0.9 : 0.6,
+      priority: slug === 'tool' || slug === 'lookup' || slug === 'translate' || slug === 'compare' || slug === 'compliance' || slug === 'mitre' || slug === 'weekly' || slug === 'ar' ? 0.9 : 0.6,
     })),
   ];
 

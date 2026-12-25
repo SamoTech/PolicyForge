@@ -140,6 +140,7 @@ export default function PolicySidebar({
             <a className="pf-nav-item" href="/translate/">Intune Translator</a>
             <a className="pf-nav-item" href="/compare/">Config Compare</a>
             <a className="pf-nav-item" href="/compliance/">Compliance Matrix</a>
+            <a className="pf-nav-item" href="/mitre/">MITRE ATT&amp;CK Matrix</a>
             <a className="pf-nav-item" href="/weekly/">Policy of the Week</a>
             <a className="pf-nav-item" href="/tool/">Windows Audit Tool</a>
             <a className="pf-nav-item" href="/ar/" lang="ar">المكتبة العربية (عربي)</a>
