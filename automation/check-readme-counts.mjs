@@ -59,6 +59,11 @@ const DIR_LABELS = {
   'policies/windows/network/': 'Network Security',
   'policies/windows/wdac/': 'Windows Defender Application Control (WDAC)',
   'policies/windows/privacy/': 'Windows Privacy',
+  'policies/windows/active-directory/': 'Active Directory & Kerberos',
+  'policies/windows/remote-access/': 'Remote Access (RDP & WinRM)',
+  'policies/windows/powershell/': 'PowerShell & Scripting',
+  'policies/windows/removable-storage/': 'Removable Media & USB',
+  'policies/windows/tls-crypto/': 'TLS & Cryptography (SCHANNEL)',
 };
 
 function collectPolicyFiles(dir, relBase = 'policies') {

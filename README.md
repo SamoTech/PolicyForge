@@ -13,7 +13,7 @@
   <a href="https://github.com/SamoTech/PolicyForge/stargazers"><img src="https://img.shields.io/github/stars/SamoTech/PolicyForge?style=flat-square&color=gold" alt="Stars"/></a>
   <a href="https://github.com/SamoTech/PolicyForge/graphs/contributors"><img src="https://img.shields.io/github/contributors/SamoTech/PolicyForge?style=flat-square&color=teal" alt="Contributors"/></a>
   <a href="https://github.com/SamoTech/PolicyForge/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"/></a>
-  <img src="https://img.shields.io/badge/policies-207-brightgreen?style=flat-square" alt="207 Policies"/>
+  <img src="https://img.shields.io/badge/policies-232-brightgreen?style=flat-square" alt="232 Policies"/>
   <img src="https://img.shields.io/badge/status-active-success?style=flat-square" alt="Active"/>
   <img src="https://img.shields.io/badge/MITRE%20ATT%26CK-mapped-red?style=flat-square" alt="MITRE"/>
   <img src="https://img.shields.io/badge/schema-v1.0-purple?style=flat-square" alt="Schema v1.0"/>
@@ -45,10 +45,10 @@ PolicyForge is an open-source intelligence platform for **Microsoft Group Policy
 
 | Feature | Status |
 |---|---|
-| 207 policies indexed with context, impact & use cases | ✅ Live |
-| MITRE ATT&CK mapping for every security policy | ✅ Live |
+| 232 policies indexed with context, impact & use cases | ✅ Live |
+| MITRE ATT&CK mapping & interactive Defense Matrix | ✅ Live |
 | GPO → Intune OMA-URI translations | ✅ Live |
-| Registry ↔ PowerShell reference | ✅ Live |
+| Registry ↔ PowerShell reference & safe `.rollback.ps1` generator | ✅ Live |
 | ADMX auto-parser (batch-generates Markdown) | ✅ Live |
 | Policy Diff Tracker (Windows 10 vs 11 vs Server) | ✅ Live |
 | PowerShell translation engine (GPO → Intune CSV) | ✅ Live |
@@ -73,8 +73,8 @@ PolicyForge is an open-source intelligence platform for **Microsoft Group Policy
    └── ADMX parser engine (automation/admx-parser/)
 
 ✅ Phase 2 — Scale (Complete)
-   ├── 207 policies across Windows Security, Privacy, Defender, Edge, Office, Account Policies, and more
-   ├── GPO → Intune OMA-URI translation mappings (60 policies with direct OMA-URI)
+   ├── 232 policies across Windows Security, Active Directory, RDP/WinRM, PowerShell, USB/DMA, TLS/SCHANNEL, Defender, Edge, Office, Account Policies, and more
+   ├── GPO → Intune OMA-URI translation mappings (62 policies with direct OMA-URI)
    ├── PowerShell translation engine (GPO → Intune CSV export)
    ├── Policy Diff Tracker (automation/policy-diff/)
    ├── Registry ↔ PowerShell bulk reference
@@ -178,14 +178,19 @@ PolicyForge/
 | Credential Protection | 9 | `policies/windows/credentials/` |
 | Print Security | 8 | `policies/windows/printing/` |
 | AppLocker | 7 | `policies/windows/applocker/` |
+| Active Directory & Kerberos | 6 | `policies/windows/active-directory/` |
+| Remote Access (RDP & WinRM) | 6 | `policies/windows/remote-access/` |
 | Microsoft Office | 5 | `policies/office/` |
+| PowerShell & Scripting | 5 | `policies/windows/powershell/` |
 | SMB Security | 5 | `policies/windows/smb/` |
 | Network Security | 4 | `policies/windows/network/` |
+| Removable Media & USB | 4 | `policies/windows/removable-storage/` |
+| TLS & Cryptography (SCHANNEL) | 4 | `policies/windows/tls-crypto/` |
 | Windows Defender Application Control (WDAC) | 4 | `policies/windows/wdac/` |
 | Windows Privacy | 3 | `policies/windows/privacy/` |
-| **Total** | **207** | |
+| **Total** | **232** | |
 
-> **Coverage summary:** **207** policies total · **60** with direct Intune OMA-URI mappings · **102** policies (**226** registry & read-only secedit checks) audited automatically by the [Windows Audit Tool](https://ms-gpo.vercel.app/tool/).
+> **Coverage summary:** **232** policies total · **62** with direct Intune OMA-URI mappings · **123** policies (**249** registry & read-only secedit checks) audited automatically by the [Windows Audit Tool](https://ms-gpo.vercel.app/tool/).
 <!-- POLICY_INDEX:END -->
 
 ---

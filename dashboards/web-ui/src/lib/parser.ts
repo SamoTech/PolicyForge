@@ -11,6 +11,7 @@ const TOP_CAT: Record<string, string> = {
 
 const SUB_CAT: Record<string, string> = {
   'account-policies': 'Account Policies',
+  'active-directory': 'Active Directory',
   applocker: 'AppLocker',
   asr: 'Attack Surface Reduction',
   audit: 'Audit Policy',
@@ -20,10 +21,14 @@ const SUB_CAT: Record<string, string> = {
   firewall: 'Windows Firewall',
   'local-security-options': 'Local Security Options',
   network: 'Network Security',
+  powershell: 'PowerShell & Scripting',
   printing: 'Print Security',
   privacy: 'Privacy',
+  'remote-access': 'Remote Access (RDP & WinRM)',
+  'removable-storage': 'Removable Media & USB',
   security: 'Security Settings',
   smb: 'SMB Security',
+  'tls-crypto': 'TLS & Cryptography',
   update: 'Windows Update',
   'user-rights': 'User Rights Assignment',
   wdac: 'WDAC',
