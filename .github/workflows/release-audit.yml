@@ -51,9 +51,10 @@ jobs:
           SHA_UPPER="${SHA^^}"
           CHECKS=$(grep -c "^  @(" "$FILE")
           POLICY_COUNT=$(grep "^  @(" "$FILE" | sed -E "s/^  @\('([^']+)'.*/\1/" | sort -u | wc -l)
+          TOTAL_POLICIES=$(find policies -type f -name '*.md' ! -name 'README.md' ! -name '_TEMPLATE.md' | wc -l | tr -d ' ')
 
           NOTES=$(cat <<EOF
-          Read-only Windows security baseline audit script covering ${POLICY_COUNT} PolicyForge policies (${CHECKS} registry & read-only secedit checks out of 207 documented policies).
+          Read-only Windows security baseline audit script covering ${POLICY_COUNT} PolicyForge policies (${CHECKS} registry & read-only secedit checks out of ${TOTAL_POLICIES} documented policies).
 
           ### Verification
           - **SHA-256:** \`${SHA}\`

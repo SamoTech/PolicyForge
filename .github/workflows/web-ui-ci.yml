@@ -1,0 +1,60 @@
+name: Web UI Build & SEO Check
+
+on:
+  pull_request:
+    paths:
+      - 'dashboards/web-ui/**'
+      - 'policies/**'
+      - 'automation/**'
+      - '.github/workflows/web-ui-ci.yml'
+  push:
+    branches: [ main ]
+    paths:
+      - 'dashboards/web-ui/**'
+      - 'policies/**'
+      - 'automation/**'
+      - '.github/workflows/web-ui-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ui-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build-and-verify:
+    name: Type-check, Build & SEO Integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: dashboards/web-ui/package-lock.json
+
+      - name: Install dependencies
+        working-directory: dashboards/web-ui
+        run: npm ci
+
+      - name: TypeScript type check
+        working-directory: dashboards/web-ui
+        run: npx tsc --noEmit
+
+      - name: Production static build
+        working-directory: dashboards/web-ui
+        run: npm run build
+
+      - name: Verify SEO, GEO, links, and bundle budget
+        run: |
+          if [ -f automation/check-seo-integrity.mjs ]; then
+            node automation/check-seo-integrity.mjs
+          fi

@@ -36,4 +36,8 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # Match Node 22 LTS runtime used in CI and Vercel
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
