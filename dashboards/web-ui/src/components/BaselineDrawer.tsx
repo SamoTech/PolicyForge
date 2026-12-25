@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { AlertTriangle, Download, FileCode2, FileSpreadsheet, FileText, Shield, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Download, FileCode2, FileSpreadsheet, FileText, RotateCcw, Shield, Trash2, X } from 'lucide-react';
 import {
   hasDirectOmaUri,
   hasExportableRegistry,
@@ -16,6 +16,7 @@ import {
   generateLgpoBundle,
   generatePowerShellBundle,
   generateRegBundle,
+  generateRollbackScript,
 } from '@/lib/exporter';
 import RiskBadge from './RiskBadge';
 
@@ -244,6 +245,37 @@ export default function BaselineDrawer({
               {regCount === 0
                 ? '0 of ' + policies.length + ' — unavailable'
                 : `${regCount} ready for LGPO.exe /t`}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="pf-export-card"
+            style={{ gridColumn: '1 / -1' }}
+            disabled={regCount === 0}
+            aria-disabled={regCount === 0}
+            title={
+              regCount === 0
+                ? 'No selected policies have HKLM/HKCU registry values to roll back'
+                : 'Generate a safe rollback script with -WhatIf dry-run preview and automatic pre-rollback .reg backup'
+            }
+            onClick={() =>
+              handleDownload(
+                'policyforge-rollback.ps1',
+                generateRollbackScript(policies),
+                'text/plain;charset=utf-8',
+              )
+            }
+          >
+            <div className="pf-export-head">
+              <RotateCcw size={18} />
+              <strong>Safe Rollback Script (.rollback.ps1)</strong>
+              <Download size={14} style={{ marginLeft: 'auto' }} />
+            </div>
+            <span>
+              {regCount === 0
+                ? '0 of ' + policies.length + ' — unavailable'
+                : `${regCount} reversible registry policies · supports -WhatIf dry-run & auto .reg backup`}
             </span>
           </button>
         </div>

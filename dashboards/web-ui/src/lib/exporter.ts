@@ -157,6 +157,134 @@ export function generateLgpoBundle(policies: Policy[]): string | null {
   return [...header, ...blocks].join('\n');
 }
 
+function toPsRegistryPath(regPath: string): string | null {
+  const clean = regPath.trim().replace(/^\[+|\]+$/g, '');
+  if (/^(HKLM|HKEY_LOCAL_MACHINE)\\/i.test(clean)) {
+    return clean.replace(/^(HKLM|HKEY_LOCAL_MACHINE)\\/i, 'HKLM:\\');
+  }
+  if (/^(HKCU|HKEY_CURRENT_USER)\\/i.test(clean)) {
+    return clean.replace(/^(HKCU|HKEY_CURRENT_USER)\\/i, 'HKCU:\\');
+  }
+  return null;
+}
+
+function toRegExePath(regPath: string): string | null {
+  const clean = regPath.trim().replace(/^\[+|\]+$/g, '');
+  if (/^(HKLM|HKEY_LOCAL_MACHINE)\\/i.test(clean)) {
+    return clean.replace(/^HKEY_LOCAL_MACHINE\\/i, 'HKLM\\');
+  }
+  if (/^(HKCU|HKEY_CURRENT_USER)\\/i.test(clean)) {
+    return clean.replace(/^HKEY_CURRENT_USER\\/i, 'HKCU\\');
+  }
+  return null;
+}
+
+function psSingleQuote(value: string): string {
+  return `'${value.replace(/'/g, "''")}'`;
+}
+
+/**
+ * Generate a safe PowerShell rollback script (.rollback.ps1) with -WhatIf support
+ * and automatic pre-rollback `reg.exe export` backups, or null if no registry entries map.
+ */
+export function generateRollbackScript(policies: Policy[]): string | null {
+  const usable: Array<{ policy: Policy; psPath: string; regExePath: string; names: string[] }> = [];
+  const skipped: string[] = [];
+
+  for (const p of policies) {
+    const entries = parseRegEntries(p);
+    const psPath = toPsRegistryPath(p.registry_path);
+    const regExePath = toRegExePath(p.registry_path);
+    const names = entries
+      .map((e) => e.name.trim().replace(/^["'`]+|["'`]+$/g, ''))
+      .filter(Boolean);
+
+    if (psPath && regExePath && names.length > 0) {
+      usable.push({ policy: p, psPath, regExePath, names });
+    } else {
+      skipped.push(p.id);
+    }
+  }
+
+  if (usable.length === 0) return null;
+
+  const date = new Date().toISOString().slice(0, 10);
+  const uniqueBackupKeys = [...new Set(usable.map((u) => u.regExePath))];
+
+  const headerLines = [
+    '#Requires -RunAsAdministrator',
+    '<#',
+    '  PolicyForge Safe Rollback Script',
+    `  Generated : ${date}`,
+    `  Included  : ${usable.length} of ${policies.length} selected ${policies.length === 1 ? 'policy' : 'policies'}`,
+    ...(skipped.length > 0 ? [`  SKIPPED (no registry rollback data): ${skipped.join(', ')}`] : []),
+    '  Source    : https://ms-gpo.vercel.app',
+    '',
+    '  SAFETY    : Supports -WhatIf dry-run preview and exports a timestamped .reg backup',
+    '              of every touched key to $env:TEMP before removing enforced values.',
+    '  USAGE     : .\\policyforge-rollback.ps1 -WhatIf   # Preview changes only',
+    '              .\\policyforge-rollback.ps1           # Backup & remove enforced values',
+    '#>',
+    '[CmdletBinding(SupportsShouldProcess = $true)]',
+    'param(',
+    '  [string]$BackupDir = (Join-Path $env:TEMP ("PolicyForge-PreRollback-" + (Get-Date -Format "yyyyMMdd-HHmmss")))',
+    ')',
+    '',
+    'Set-StrictMode -Version Latest',
+    '$ErrorActionPreference = "Stop"',
+    '',
+    '# Step 1: Backup all touched registry keys before modifying anything',
+    'if (-not $WhatIfPreference) {',
+    '  New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null',
+    '  Write-Host "Backing up current registry keys to $BackupDir ..." -ForegroundColor Cyan',
+    '}',
+    '$backupKeys = @(',
+    ...uniqueBackupKeys.map((k) => `  ${psSingleQuote(k)}`),
+    ')',
+    '$backupIdx = 0',
+    'foreach ($key in $backupKeys) {',
+    '  $backupIdx++',
+    '  if (-not $WhatIfPreference) {',
+    '    $outFile = Join-Path $BackupDir ("backup-{0:D3}.reg" -f $backupIdx)',
+    '    & reg.exe export $key $outFile /y 2>$null | Out-Null',
+    '  }',
+    '}',
+    '',
+    '# Step 2: Remove enforced policy values so Windows returns to default/unmanaged state',
+    '$removed = 0',
+  ];
+
+  const blocks = usable.map(({ policy: p, psPath, names }) => {
+    const lines = [
+      `# ── ${p.id}: ${p.name} ──`,
+      `if (Test-Path -LiteralPath ${psSingleQuote(psPath)}) {`,
+      ...names.flatMap((name) => [
+        `  if (Get-ItemProperty -LiteralPath ${psSingleQuote(psPath)} -Name ${psSingleQuote(name)} -ErrorAction SilentlyContinue) {`,
+        `    if ($PSCmdlet.ShouldProcess(${psSingleQuote(`${psPath}\\${name}`)}, 'Remove enforced registry value (${p.id})')) {`,
+        `      Remove-ItemProperty -LiteralPath ${psSingleQuote(psPath)} -Name ${psSingleQuote(name)} -ErrorAction SilentlyContinue`,
+        '      $removed++',
+        '    }',
+        '  }',
+      ]),
+      '}',
+      '',
+    ];
+    return lines.join('\n');
+  });
+
+  const footer = [
+    'if ($WhatIfPreference) {',
+    '  Write-Host "Dry-run complete (-WhatIf). No registry values were modified." -ForegroundColor Yellow',
+    '} else {',
+    '  Write-Host "PolicyForge rollback complete ($removed registry value(s) removed). Pre-rollback backup saved to: $BackupDir" -ForegroundColor Green',
+    '  Write-Host "Note: Reboot or run `gpupdate /force` if domain GPOs are still linked." -ForegroundColor DarkGray',
+    '}',
+    '',
+  ];
+
+  return [...headerLines, '', ...blocks, ...footer].join('\n');
+}
+
 function csvCell(value: string): string {
   const safe = value.replace(/"/g, '""');
   return `"${safe}"`;
