@@ -25,11 +25,11 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://ms-gpo.vercel.app'),
   title: 'PolicyForge — Windows Security Policy Intelligence',
   description:
-    'Search 207 Windows security baselines with Group Policy paths, registry keys, PowerShell scripts, Intune OMA-URIs, compliance mappings, and MITRE ATT&CK techniques. Export ready-to-run .ps1, .reg, and Intune CSV baselines.',
+    'Search 232 Windows security baselines with Group Policy paths, registry keys, PowerShell scripts, Intune OMA-URIs, compliance mappings, and MITRE ATT&CK techniques. Export ready-to-run .ps1, .reg, LGPO.exe, rollback, and Intune CSV baselines.',
   openGraph: {
     title: 'PolicyForge — Windows Security Policy Intelligence',
     description:
-      'Search 207 Windows security baselines and export ready-to-run PowerShell, Registry, and Intune OMA-URI baselines.',
+      'Search 232 Windows security baselines and export ready-to-run PowerShell, Registry, LGPO.exe, rollback, and Intune OMA-URI baselines.',
     url: 'https://ms-gpo.vercel.app',
     siteName: 'PolicyForge',
     type: 'website',
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
         url: '/og-image.jpg',
         width: 1280,
         height: 720,
-        alt: 'PolicyForge — 207 Windows Security Policies for GPO, PowerShell, Intune, and MITRE ATT&CK',
+        alt: 'PolicyForge — 232 Windows Security Policies for GPO, PowerShell, Intune, and MITRE ATT&CK',
       },
     ],
   },
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'PolicyForge — Windows Security Policy Intelligence',
     description:
-      'Search 207 Windows security baselines and export ready-to-run PowerShell, Registry, and Intune OMA-URI baselines.',
+      'Search 232 Windows security baselines and export ready-to-run PowerShell, Registry, LGPO.exe, rollback, and Intune OMA-URI baselines.',
     images: ['/og-image.jpg'],
   },
   icons: {

@@ -18,7 +18,7 @@ export default async function CompliancePage() {
   return (
     <SiteChrome
       title="Compliance Framework Matrix"
-      lead="Filter PolicyForge's 207 documented Windows policies by CIS Benchmark, DISA STIG, Microsoft Security Baseline, NIST SP 800, Essential Eight, PCI-DSS, or HIPAA — and load exportable baselines in one click."
+      lead={`Filter PolicyForge's ${policies.length} documented Windows policies by CIS Benchmark, DISA STIG, Microsoft Security Baseline, NIST SP 800, Essential Eight, PCI-DSS, or HIPAA — and load exportable baselines in one click.`}
     >
       <ComplianceClient frameworks={frameworks} />
     </SiteChrome>

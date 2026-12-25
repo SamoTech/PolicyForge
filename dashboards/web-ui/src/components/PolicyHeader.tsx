@@ -93,7 +93,7 @@ export default function PolicyHeader({
           className="pf-search-input"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search 207 policies, registry keys, OMA-URIs, MITRE IDs…"
+          placeholder="Search 232 policies, registry keys, OMA-URIs, MITRE IDs…"
           aria-label="Search policies"
         />
         {query ? (

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Policy } from './policy-types';
 import { buildBaselineChecks } from './compare';
 
-export const AUDIT_TOOL_VERSION = '1.2.0';
+export const AUDIT_TOOL_VERSION = '1.3.0';
 export const AUDIT_RELEASE_TAG = `audit-v${AUDIT_TOOL_VERSION}`;
 export const AUDIT_SCRIPT_GUID = '7c94b2d8-4a1f-4e6c-9b3a-8e2f5c1d7a04';
 

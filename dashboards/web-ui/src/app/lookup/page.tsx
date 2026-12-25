@@ -18,7 +18,7 @@ export default async function LookupPage() {
   return (
     <SiteChrome
       title="What is this registry key?"
-      lead="Reverse lookup across all 207 PolicyForge policies by registry path, value name, Group Policy path, or Intune OMA-URI."
+      lead={`Reverse lookup across all ${policies.length} PolicyForge policies by registry path, value name, Group Policy path, or Intune OMA-URI.`}
     >
       <LookupClient records={records} />
     </SiteChrome>
