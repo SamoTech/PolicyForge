@@ -60,16 +60,6 @@ export const metadata: Metadata = {
       'max-video-preview': -1,
     },
   },
-  alternates: {
-    types: {
-      'application/rss+xml': [
-        { url: '/weekly/feed.xml', title: 'PolicyForge — Policy of the Week RSS' },
-      ],
-      'text/plain': [
-        { url: '/llms.txt', title: 'PolicyForge LLM Context (llms.txt)' },
-      ],
-    },
-  },
   icons: {
     icon: '/favicon.svg',
   },
@@ -82,6 +72,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light dark" />
+        <link rel="alternate" type="text/plain" href="https://ms-gpo.vercel.app/llms.txt" title="PolicyForge LLM Context (llms.txt)" />
+        <link rel="alternate" type="application/rss+xml" href="https://ms-gpo.vercel.app/weekly/feed.xml" title="PolicyForge — Policy of the Week RSS" />
         <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT }} />
       </head>
       <body>

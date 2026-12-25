@@ -169,7 +169,11 @@ for (const b of brokenLinks) {
   fail(`Broken internal link: ${b}`);
 }
 
-// 7. Reciprocal hreflang check on EN <-> AR top policy
+// 7. Reciprocal hreflang check on EN <-> AR top policy + llms.txt discovery link on /
+const homeHtml = fs.readFileSync(indexPath, 'utf8');
+if (!homeHtml.includes('/llms.txt')) {
+  fail('out/index.html is missing <link rel="alternate" ... href=".../llms.txt"> discovery tag.');
+}
 const enCred = fs.readFileSync(path.join(OUT_DIR, 'policies', 'CRED-001', 'index.html'), 'utf8');
 const arCred = fs.readFileSync(path.join(OUT_DIR, 'ar', 'policies', 'CRED-001', 'index.html'), 'utf8');
 if (!enCred.includes('hrefLang="ar"') && !enCred.includes('hreflang="ar"')) {
