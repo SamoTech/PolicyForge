@@ -968,6 +968,123 @@ Set-ADUser -Identity "svc_sql" -KerberosEncryptionType AES256, AES128`,
     raw:            `ACC-013 Monitor & Alert on Account Policy Events Windows Security   No direct OMA-URI `,
   },
   {
+    id:             "AD-001",
+    name:           `Enforce LDAP Server Signing on Domain Controllers`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1557", "T1557", "T1187", "T1187"],
+    registry_path:  `HKLM\\SYSTEM\\CurrentControlSet\\Services\\NTDS\\Parameters`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Enforce LDAP server signing on Domain Controller (2 = Require signing)
+Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NTDS\\Parameters" -Name "LDAPServerIntegrity" -Value 2 -Type DWord
+
+# Verify
+Get-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NTDS\\Parameters" -Name "LDAPServerIntegrity"`,
+    description:    `Requires all LDAP simple bind and SASL connections to Active Directory Domain Controllers to be digitally signed. Unsigned LDAP traffic can be intercepted and modified in transit or abused as an NTLM relay target to create rogue computer accounts or modify ACLs.`,
+    compliance:     ["DISA STIG Domain Controller compliance", "DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `AD-001 Enforce LDAP Server Signing on Domain Controllers Windows Security T1557 T1557 T1187 T1187 HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Services\\\\NTDS\\\\Parameters  No direct OMA-URI Requires all LDAP simple bind and SASL connections to Active Directory Domain Controllers to be digitally signed. Unsigned LDAP traffic can be intercepted and modified in transit or abused as an NTLM relay target to create `,
+  },
+  {
+    id:             "AD-002",
+    name:           `Enforce LDAP Channel Binding on Domain Controllers`,
+    category:       'Windows Security',
+    risk_level:     'Critical',
+    mitre:          ["T1557.001", "T1557", "T1187", "T1187"],
+    registry_path:  `HKLM\\SYSTEM\\CurrentControlSet\\Services\\NTDS\\Parameters`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Enforce LDAP channel binding (2 = Always)
+Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NTDS\\Parameters" -Name "LdapEnforceChannelBinding" -Value 2 -Type DWord
+
+# Verify
+Get-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NTDS\\Parameters" -Name "LdapEnforceChannelBinding"`,
+    description:    `Requires Channel Binding Tokens (CBT) on all LDAPS (TLS) connections to Domain Controllers (Microsoft ADV190023 / KB4520412). Without channel binding, attackers can relay captured NTLM credentials from coerced authentication (PetitPotam, PrinterBug) directly into LDAPS even when LDAP signing is enabled.`,
+    compliance:     ["DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `AD-002 Enforce LDAP Channel Binding on Domain Controllers Windows Security T1557.001 T1557 T1187 T1187 HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Services\\\\NTDS\\\\Parameters  No direct OMA-URI Requires Channel Binding Tokens (CBT) on all LDAPS (TLS) connections to Domain Controllers (Microsoft ADV190023 / KB4520412). Without channel binding, attackers can relay captured NTLM credentials from coerced authenti`,
+  },
+  {
+    id:             "AD-003",
+    name:           `Set ms-DS-MachineAccountQuota to Zero`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1136.002", "T1136", "T1098", "T1098"],
+    registry_path:  ``,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Restrict domain-wide machine account creation to delegated admins only
+Import-Module ActiveDirectory
+Set-ADDomain -Identity (Get-ADDomain).DistinguishedName -Replace @{"ms-DS-MachineAccountQuota" = 0}
+
+# Verify
+Get-ADObject -Identity (Get-ADDomain).DistinguishedName -Properties ms-DS-MachineAccountQuota | Select-Object ms-DS-MachineAccountQuota`,
+    description:    `By default, Active Directory allows any authenticated domain user to join up to 10 computer accounts to the domain (ms-DS-MachineAccountQuota = 10). Attackers abuse this to create rogue machine accounts for Resource-Based Constrained Delegation (RBCD) and noPac (CVE-2021-42278) privilege escalation. Setting the quota to 0 restricts domain joins strictly to explicitly delegated IT accounts.`,
+    compliance:     ["NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `AD-003 Set ms-DS-MachineAccountQuota to Zero Windows Security T1136.002 T1136 T1098 T1098   No direct OMA-URI By default, Active Directory allows any authenticated domain user to join up to 10 computer accounts to the domain (ms-DS-MachineAccountQuota = 10). Attackers abuse this to create rogue machine accounts for Resource-Based Constrained Delegation (RBCD) and noPac (CVE-2021-42278) privilege e`,
+  },
+  {
+    id:             "AD-004",
+    name:           `Block Anonymous Enumeration of SAM Accounts`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1087.001", "T1087", "T1087.002", "T1087"],
+    registry_path:  `HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa`,
+    registry_value: ``,
+    oma_uri:        `./Device/Vendor/MSFT/Policy/Config/LocalPoliciesSecurityOptions/NetworkAccess_DoNotAllowAnonymousEnumerationOfSAMAccounts`,
+    powershell:     `# Block anonymous enumeration of SAM accounts
+Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa" -Name "RestrictAnonymousSAM" -Value 1 -Type DWord
+
+# Verify
+Get-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa" -Name "RestrictAnonymousSAM"`,
+    description:    `Prevents unauthenticated network users from querying the Security Account Manager (SAM) database to enumerate local user accounts and group names. Blocking anonymous SAM enumeration stops reconnaissance tools from harvesting valid usernames for password spraying.`,
+    compliance:     ["CIS Level 1", "DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `AD-004 Block Anonymous Enumeration of SAM Accounts Windows Security T1087.001 T1087 T1087.002 T1087 HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\Lsa  ./Device/Vendor/MSFT/Policy/Config/LocalPoliciesSecurityOptions/NetworkAccess_DoNotAllowAnonymousEnumerationOfSAMAccounts Prevents unauthenticated network users from querying the Security Account Manager (SAM) database to enumerate local user accounts a`,
+  },
+  {
+    id:             "AD-005",
+    name:           `Require Kerberos AES Encryption & Disable RC4/DES`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1558.003", "T1558.003", "T1558", "T1558.004", "T1558"],
+    registry_path:  `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Kerberos\\Parameters`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Allow AES128, AES256, and Future Kerberos encryption types only (0x7FFFFFF8)
+$path = "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Kerberos\\Parameters"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "SupportedEncryptionTypes" -Value 2147483640 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "SupportedEncryptionTypes"`,
+    description:    `Restricts Kerberos ticket encryption to AES128-HMAC-SHA1, AES256-HMAC-SHA1, and future algorithms (0x7FFFFFF8 = 2147483640), disabling legacy DES and RC4-HMAC. RC4 Kerberos tickets crack orders of magnitude faster offline during Kerberoasting and AS-REP Roasting attacks.`,
+    compliance:     ["CIS Level 1", "DISA STIG and CIS Level 1 Kerberos cryptographic compliance", "DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `AD-005 Require Kerberos AES Encryption & Disable RC4/DES Windows Security T1558.003 T1558.003 T1558 T1558.004 T1558 HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Policies\\\\System\\\\Kerberos\\\\Parameters  No direct OMA-URI Restricts Kerberos ticket encryption to AES128-HMAC-SHA1, AES256-HMAC-SHA1, and future algorithms (0x7FFFFFF8 = 2147483640), disabling legacy DES and RC4-HMAC. RC4 Kerberos t`,
+  },
+  {
+    id:             "AD-006",
+    name:           `Enforce Strong Certificate Mapping on Domain Controllers (KB5014754)`,
+    category:       'Windows Security',
+    risk_level:     'Critical',
+    mitre:          ["T1649", "T1649", "T1649", "T1078.002", "T1078"],
+    registry_path:  `HKLM\\SYSTEM\\CurrentControlSet\\Services\\Kdc`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Enforce strong certificate mapping on Domain Controller (2 = Full Enforcement)
+Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Kdc" -Name "StrongCertificateBindingEnforcement" -Value 2 -Type DWord
+
+# Verify
+Get-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Kdc" -Name "StrongCertificateBindingEnforcement"`,
+    description:    `Enables Full Enforcement mode for strong certificate-to-account SID mapping on Active Directory Domain Controllers (KB5014754). Blocks certificate spoofing and privilege escalation attacks (including ADCS ESC9 and ESC10) that rely on weak UPN/subject-based certificate mapping.`,
+    compliance:     ["NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `AD-006 Enforce Strong Certificate Mapping on Domain Controllers (KB5014754) Windows Security T1649 T1649 T1649 T1078.002 T1078 HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Services\\\\Kdc  No direct OMA-URI Enables Full Enforcement mode for strong certificate-to-account SID mapping on Active Directory Domain Controllers (KB5014754). Blocks certificate spoofing and privilege escalation attacks (including ADCS ES`,
+  },
+  {
     id:             "AL-001",
     name:           `Enable AppLocker Application Identity Service`,
     category:       'Windows Security',
@@ -3292,6 +3409,113 @@ Get-Service WinHttpAutoProxySvc | Select-Object Name, Status, StartType`,
     raw:            `WIN-NET-001 Disable Web Proxy Auto-Discovery (WPAD) Windows Network T1557 T1557 T1557.001 T1557 T1040 T1040 HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Internet Settings\\\\Wpad **WinHttpAutoProxySvc Start values:** \\\`2\\\` = Automatic, \\\`3\\\` = Manual, \\\`4\\\` = **Disabled** ✅ ./Device/Vendor/MSFT/Policy/Config/NetworkProxy/SetProxyServer WPAD (Web Proxy Auto-Discovery) allows Windows to automat`,
   },
   {
+    id:             "PS-001",
+    name:           `Enable PowerShell Module Logging`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1059.001", "T1059", "T1027", "T1027"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Enable PowerShell Module Logging for all modules (*)
+$base = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ModuleLogging"
+$names = "$base\\ModuleNames"
+if (-not (Test-Path $names)) { New-Item -Path $names -Force | Out-Null }
+Set-ItemProperty -Path $base -Name "EnableModuleLogging" -Value 1 -Type DWord
+Set-ItemProperty -Path $names -Name "*" -Value "*" -Type String
+
+# Verify
+Get-ItemProperty -Path $base -Name "EnableModuleLogging"`,
+    description:    `Records pipeline execution details (Event ID 4103) for PowerShell modules, capturing command invocations, variable initialization, and output. Pairs with Script Block Logging (AUDIT-004) to give SOC teams full forensic visibility into fileless PowerShell attacks.`,
+    compliance:     ["DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `PS-001 Enable PowerShell Module Logging Windows Security T1059.001 T1059 T1027 T1027 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\PowerShell\\\\ModuleLogging  No direct OMA-URI Records pipeline execution details (Event ID 4103) for PowerShell modules, capturing command invocations, variable initialization, and output. Pairs with Script Block Logging (AUDIT-004) to give SOC teams full forensic visib`,
+  },
+  {
+    id:             "PS-002",
+    name:           `Enable PowerShell Transcription Logging`,
+    category:       'Windows Security',
+    risk_level:     'Medium',
+    mitre:          ["T1059.001", "T1059"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\Transcription`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Enable PowerShell Transcription (configure a write-only OutputDirectory in production)
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\Transcription"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "EnableTranscripting" -Value 1 -Type DWord
+Set-ItemProperty -Path $path -Name "EnableInvocationHeader" -Value 1 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path`,
+    description:    `Captures complete text transcripts of every PowerShell session (commands entered and console output) into a dedicated, ACL-protected output directory. Enables over-the-shoulder forensic reconstruction of attacker interactive PowerShell sessions.`,
+    compliance:     ["DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `PS-002 Enable PowerShell Transcription Logging Windows Security T1059.001 T1059 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\PowerShell\\\\Transcription  No direct OMA-URI Captures complete text transcripts of every PowerShell session (commands entered and console output) into a dedicated, ACL-protected output directory. Enables over-the-shoulder forensic reconstruction of attacker interactive Powe`,
+  },
+  {
+    id:             "PS-003",
+    name:           `Enforce PowerShell Script Execution Policy (RemoteSigned)`,
+    category:       'Windows Security',
+    risk_level:     'Medium',
+    mitre:          ["T1059.001", "T1059"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Enforce RemoteSigned PowerShell execution policy via policy registry key
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "EnableScripts" -Value 1 -Type DWord
+Set-ItemProperty -Path $path -Name "ExecutionPolicy" -Value "RemoteSigned" -Type String
+
+# Verify
+Get-ExecutionPolicy -List`,
+    description:    `Sets the machine-level PowerShell execution policy via Group Policy so downloaded Internet scripts require a trusted Authenticode signature while allowing local IT administration scripts. Note: ExecutionPolicy is a safety guardrail, not a hard security boundary — combine with WDAC/AppLocker and Constrained Language Mode for strict enforcement.`,
+    compliance:     ["NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `PS-003 Enforce PowerShell Script Execution Policy (RemoteSigned) Windows Security T1059.001 T1059 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\PowerShell  No direct OMA-URI Sets the machine-level PowerShell execution policy via Group Policy so downloaded Internet scripts require a trusted Authenticode signature while allowing local IT administration scripts. Note: ExecutionPolicy is a safety guar`,
+  },
+  {
+    id:             "PS-004",
+    name:           `Disable Windows Script Host (Block .vbs, .js, .wsf Scripts)`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1059.005", "T1059", "T1059.007", "T1059", "T1566.001", "T1566"],
+    registry_path:  `HKLM\\SOFTWARE\\Microsoft\\Windows Script Host\\Settings`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Disable Windows Script Host (blocks .vbs, .js, .wsf execution)
+$path = "HKLM:\\SOFTWARE\\Microsoft\\Windows Script Host\\Settings"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "Enabled" -Value 0 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "Enabled"`,
+    description:    `Disables the legacy Windows Script Host (wscript.exe and cscript.exe), blocking double-click and command-line execution of .vbs, .vbe, .js, .jse, and .wsf files. WSH scripts are heavily abused in email phishing attachments and initial-access loaders (QakBot, DarkGate, AsyncRAT).`,
+    compliance:     ["NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `PS-004 Disable Windows Script Host (Block .vbs, .js, .wsf Scripts) Windows Security T1059.005 T1059 T1059.007 T1059 T1566.001 T1566 HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows Script Host\\\\Settings  No direct OMA-URI Disables the legacy Windows Script Host (wscript.exe and cscript.exe), blocking double-click and command-line execution of .vbs, .vbe, .js, .jse, and .wsf files. WSH scripts are heavily abused`,
+  },
+  {
+    id:             "PS-005",
+    name:           `Disable Legacy PowerShell v2 Engine (Prevent AMSI Downgrade)`,
+    category:       'Windows Security',
+    risk_level:     'Critical',
+    mitre:          ["T1059.001", "T1059", "T1562.001", "T1562"],
+    registry_path:  ``,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Remove legacy PowerShell v2 engine to block AMSI and logging downgrade attacks
+Disable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -NoRestart
+
+# Verify (Expected: Disabled or DisabledWithPayloadRemoved)
+Get-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root | Select-Object FeatureName, State`,
+    description:    `Removes the legacy Windows PowerShell 2.0 engine. PowerShell v2 lacks AMSI (Antimalware Scan Interface), Script Block Logging, Module Logging, and Constrained Language Mode — attackers trivially bypass modern endpoint defenses simply by running \`powershell.exe -Version 2\` unless the v2 engine is uninstalled.`,
+    compliance:     ["DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `PS-005 Disable Legacy PowerShell v2 Engine (Prevent AMSI Downgrade) Windows Security T1059.001 T1059 T1562.001 T1562   No direct OMA-URI Removes the legacy Windows PowerShell 2.0 engine. PowerShell v2 lacks AMSI (Antimalware Scan Interface), Script Block Logging, Module Logging, and Constrained Language Mode — attackers trivially bypass modern endpoint defenses simply by running \\\`powershell.exe -`,
+  },
+  {
     id:             "PRINT-001",
     name:           `Disable Windows Print Spooler Service (Where Not Needed)`,
     category:       'Windows Security',
@@ -3566,6 +3790,216 @@ Get-ItemProperty -Path $path -Name "DisableFileSyncNGSC"`,
     compliance:     ["NIST SP 800-53", "PCI-DSS"],
     applies_to:     'Windows 10+ / Server 2016+',
     raw:            `WIN-PRIVACY-003 Disable OneDrive Automatic Sync Windows Privacy T1567.002 T1567 T1048 T1048 T1052 T1052 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\OneDrive  ./Device/Vendor/MSFT/Policy/Config/System/DisableOneDriveFileSync Prevents OneDrive from syncing files to Microsoft cloud storage. In environments handling sensitive data (HIPAA, PCI-DSS, legal privilege), uncontrolled cloud sync can consti`,
+  },
+  {
+    id:             "RDP-001",
+    name:           `Enforce High Encryption Level for Remote Desktop Sessions`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1021.001", "T1021", "T1040", "T1040"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Enforce High encryption level for RDP (3 = High)
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "MinEncryptionLevel" -Value 3 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "MinEncryptionLevel"`,
+    description:    `Sets the minimum encryption level for all Remote Desktop Protocol (RDP) connections to High (128-bit encryption in both directions). Prevents RDP clients from negotiating weak low-encryption sessions susceptible to passive eavesdropping.`,
+    compliance:     ["DISA STIG", "NIST SP 800-53", "PCI-DSS"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `RDP-001 Enforce High Encryption Level for Remote Desktop Sessions Windows Security T1021.001 T1021 T1040 T1040 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows NT\\\\Terminal Services  No direct OMA-URI Sets the minimum encryption level for all Remote Desktop Protocol (RDP) connections to High (128-bit encryption in both directions). Prevents RDP clients from negotiating weak low-encryption sessions sus`,
+  },
+  {
+    id:             "RDP-002",
+    name:           `Require TLS Security Layer for Remote Desktop Connections`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1021.001", "T1021", "T1557", "T1557"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Require TLS (SSL) security layer for RDP (2 = SSL/TLS)
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "SecurityLayer" -Value 2 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "SecurityLayer"`,
+    description:    `Forces Remote Desktop Session Hosts to use TLS (SSL) for server authentication and session encryption instead of legacy native RDP Security Layer, preventing downgrade and man-in-the-middle attacks against RDP sessions.`,
+    compliance:     ["DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `RDP-002 Require TLS Security Layer for Remote Desktop Connections Windows Security T1021.001 T1021 T1557 T1557 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows NT\\\\Terminal Services  No direct OMA-URI Forces Remote Desktop Session Hosts to use TLS (SSL) for server authentication and session encryption instead of legacy native RDP Security Layer, preventing downgrade and man-in-the-middle attacks again`,
+  },
+  {
+    id:             "RDP-003",
+    name:           `Block Password Saving in Remote Desktop Client`,
+    category:       'Windows Security',
+    risk_level:     'Medium',
+    mitre:          ["T1555.004", "T1555", "T1021.001", "T1021"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Disable saving passwords in Remote Desktop client
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "DisablePasswordSaving" -Value 1 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "DisablePasswordSaving"`,
+    description:    `Prevents the Remote Desktop Connection client (mstsc.exe) from caching credentials in Windows Credential Manager or .rdp files. Stored RDP passwords are a prime target for post-exploitation tools (DPAPI / VaultCmd) on compromised admin laptops.`,
+    compliance:     ["CIS Level 1", "DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `RDP-003 Block Password Saving in Remote Desktop Client Windows Security T1555.004 T1555 T1021.001 T1021 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows NT\\\\Terminal Services  No direct OMA-URI Prevents the Remote Desktop Connection client (mstsc.exe) from caching credentials in Windows Credential Manager or .rdp files. Stored RDP passwords are a prime target for post-exploitation tools (DPAPI / Vault`,
+  },
+  {
+    id:             "RDP-004",
+    name:           `Disable Client Drive Redirection in Remote Desktop Sessions`,
+    category:       'Windows Security',
+    risk_level:     'Medium',
+    mitre:          ["T1021.001", "T1021", "T1048", "T1048"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Disable RDP local drive redirection
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "fDisableCdm" -Value 1 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "fDisableCdm"`,
+    description:    `Prevents users from mapping local client drives (\\\\tsclient\\c) into a remote RDP session. Disabling drive redirection limits malware transfer across trust boundaries and prevents casual data exfiltration from hardened servers.`,
+    compliance:     ["DISA STIG", "NIST SP 800-53", "PCI-DSS"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `RDP-004 Disable Client Drive Redirection in Remote Desktop Sessions Windows Security T1021.001 T1021 T1048 T1048 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows NT\\\\Terminal Services  No direct OMA-URI Prevents users from mapping local client drives (\\\\\\\\tsclient\\\\c) into a remote RDP session. Disabling drive redirection limits malware transfer across trust boundaries and prevents casual data exfiltr`,
+  },
+  {
+    id:             "RDP-005",
+    name:           `Disable Unencrypted Traffic on WinRM Service`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1021.006", "T1021", "T1040", "T1040"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Disallow unencrypted traffic on WinRM Service
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "AllowUnencryptedTraffic" -Value 0 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "AllowUnencryptedTraffic"`,
+    description:    `Ensures the Windows Remote Management (WinRM) service rejects all unencrypted HTTP SOAP/PowerShell remoting traffic. Enforces message-level Kerberos/Negotiate encryption or HTTPS transport for all remote PowerShell management sessions.`,
+    compliance:     ["CIS Level 1", "DISA STIG baseline compliance", "DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `RDP-005 Disable Unencrypted Traffic on WinRM Service Windows Security T1021.006 T1021 T1040 T1040 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\WinRM\\\\Service  No direct OMA-URI Ensures the Windows Remote Management (WinRM) service rejects all unencrypted HTTP SOAP/PowerShell remoting traffic. Enforces message-level Kerberos/Negotiate encryption or HTTPS transport for all remote PowerShell managem`,
+  },
+  {
+    id:             "RDP-006",
+    name:           `Disable Basic Authentication on WinRM Service`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1021.006", "T1021", "T1552", "T1552"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Disable Basic authentication on WinRM Service
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Service"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "AllowBasic" -Value 0 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "AllowBasic"`,
+    description:    `Disables HTTP Basic authentication on the WinRM service, which transmits credentials in reversible Base64 encoding. Forces modern Kerberos or certificate-based authentication for remote management.`,
+    compliance:     ["CIS Level 1", "DISA STIG compliance", "DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `RDP-006 Disable Basic Authentication on WinRM Service Windows Security T1021.006 T1021 T1552 T1552 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\WinRM\\\\Service  No direct OMA-URI Disables HTTP Basic authentication on the WinRM service, which transmits credentials in reversible Base64 encoding. Forces modern Kerberos or certificate-based authentication for remote management.`,
+  },
+  {
+    id:             "USB-001",
+    name:           `Disable AutoPlay on All Drives`,
+    category:       'Windows Security',
+    risk_level:     'Medium',
+    mitre:          ["T1091", "T1091", "T1091"],
+    registry_path:  `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Disable AutoPlay on all drives (0xFF = 255)
+$path = "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "NoDriveTypeAutoRun" -Value 255 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "NoDriveTypeAutoRun"`,
+    description:    `Turns off AutoPlay across all drive types (0xFF = 255), preventing automatic content handlers or payloads from launching when removable USB drives, optical media, or network shares are attached.`,
+    compliance:     ["CIS Level 1", "DISA STIG baseline compliance", "DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `USB-001 Disable AutoPlay on All Drives Windows Security T1091 T1091 T1091 HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Policies\\\\Explorer  No direct OMA-URI Turns off AutoPlay across all drive types (0xFF = 255), preventing automatic content handlers or payloads from launching when removable USB drives, optical media, or network shares are attached.`,
+  },
+  {
+    id:             "USB-002",
+    name:           `Set Default Behavior for AutoRun to Do Not Execute`,
+    category:       'Windows Security',
+    risk_level:     'Medium',
+    mitre:          ["T1091", "T1091"],
+    registry_path:  `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Block all AutoRun commands (1 = Do not execute any autorun commands)
+$path = "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "NoAutorun" -Value 1 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "NoAutorun"`,
+    description:    `Blocks execution of autorun.inf commands from removable media and optical drives even if AutoPlay is invoked, eliminating legacy AutoRun infection vectors.`,
+    compliance:     ["CIS Level 1", "DISA STIG compliance", "DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `USB-002 Set Default Behavior for AutoRun to Do Not Execute Windows Security T1091 T1091 HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Policies\\\\Explorer  No direct OMA-URI Blocks execution of autorun.inf commands from removable media and optical drives even if AutoPlay is invoked, eliminating legacy AutoRun infection vectors.`,
+  },
+  {
+    id:             "USB-003",
+    name:           `Deny Execute Access on Removable Disks`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1091", "T1091", "T1052.001", "T1052"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\RemovableStorageDevices\\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Deny direct program execution from removable disks
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\RemovableStorageDevices\\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "Deny_Execute" -Value 1 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "Deny_Execute"`,
+    description:    `Blocks running executables directly from USB flash drives and removable disks while still permitting read/write data access if allowed by policy. Directly disrupts physical USB-drop malware execution and portable hacking tools.`,
+    compliance:     ["NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `USB-003 Deny Execute Access on Removable Disks Windows Security T1091 T1091 T1052.001 T1052 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\RemovableStorageDevices\\\\{53f5630d-b6bf-11d0-94f2-00a0c91efb8b}  No direct OMA-URI Blocks running executables directly from USB flash drives and removable disks while still permitting read/write data access if allowed by policy. Directly disrupts physical USB-dr`,
+  },
+  {
+    id:             "USB-004",
+    name:           `Block External DMA Devices (Kernel DMA Protection Policy)`,
+    category:       'Windows Security',
+    risk_level:     'Medium',
+    mitre:          ["T1200", "T1200"],
+    registry_path:  `HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Kernel DMA Protection`,
+    registry_value: ``,
+    oma_uri:        `./Device/Vendor/MSFT/Policy/Config/DmaGuard/DeviceEnumerationPolicy`,
+    powershell:     `# Block incompatible external DMA devices (0 = Block all)
+$path = "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Kernel DMA Protection"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "DeviceEnumerationPolicy" -Value 0 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "DeviceEnumerationPolicy"`,
+    description:    `Configures Kernel DMA Protection to block external PCIe/Thunderbolt/USB4 devices that do not support DMA remapping (0 = Block all; 1 = Only after log in). Protects BitLocker keys and OS memory against physical Thunderbolt/PCIe DMA extraction attacks on stolen laptops.`,
+    compliance:     ["DISA STIG", "NIST SP 800-53"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `USB-004 Block External DMA Devices (Kernel DMA Protection Policy) Windows Security T1200 T1200 HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows\\\\Kernel DMA Protection  ./Device/Vendor/MSFT/Policy/Config/DmaGuard/DeviceEnumerationPolicy Configures Kernel DMA Protection to block external PCIe/Thunderbolt/USB4 devices that do not support DMA remapping (0 = Block all; 1 = Only after log in). Protects BitL`,
   },
   {
     id:             "WIN-SECURITY-001",
@@ -4155,6 +4589,97 @@ Get-SmbConnection | Select ServerName, Dialect`,
     compliance:     [],
     applies_to:     'Windows 10+ / Server 2016+',
     raw:            `SMB-005 Set Maximum SMB Dialect to SMB 3.1.1 Windows Security T1562.010 T1557 HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Services\\\\LanmanWorkstation\\\\Parameters Data:  0x0311  (785 decimal = SMB 3.1.1) ./Device/Vendor/MSFT/Policy/Config/LanmanWorkstation/MinimumDialect New in Windows 11 24H2 ADMX templates — allows administrators to enforce a minimum SMB dialect, effectively blocking connections that downgr`,
+  },
+  {
+    id:             "TLS-001",
+    name:           `Disable Legacy TLS 1.0 Server Protocol (SCHANNEL)`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1040", "T1040", "T1557", "T1557"],
+    registry_path:  `HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Server`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Disable TLS 1.0 Server in SCHANNEL (requires reboot to take full effect)
+$path = "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Server"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "Enabled" -Value 0 -Type DWord
+Set-ItemProperty -Path $path -Name "DisabledByDefault" -Value 1 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path`,
+    description:    `Disables the deprecated TLS 1.0 protocol in Windows SCHANNEL for inbound server connections. TLS 1.0 suffers from BEAST, POODLE, and weak cipher vulnerabilities and is formally prohibited by PCI-DSS, NIST SP 800-52r2, and RFC 8996.`,
+    compliance:     ["DISA STIG", "NIST SP 800-52r2", "NIST SP 800-52", "PCI-DSS"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `TLS-001 Disable Legacy TLS 1.0 Server Protocol (SCHANNEL) Windows Security T1040 T1040 T1557 T1557 HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\SecurityProviders\\\\SCHANNEL\\\\Protocols\\\\TLS 1.0\\\\Server  No direct OMA-URI Disables the deprecated TLS 1.0 protocol in Windows SCHANNEL for inbound server connections. TLS 1.0 suffers from BEAST, POODLE, and weak cipher vulnerabilities and is formally prohibi`,
+  },
+  {
+    id:             "TLS-002",
+    name:           `Disable Legacy TLS 1.1 Server Protocol (SCHANNEL)`,
+    category:       'Windows Security',
+    risk_level:     'Medium',
+    mitre:          ["T1040", "T1040", "T1557", "T1557"],
+    registry_path:  `HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Server`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Disable TLS 1.1 Server in SCHANNEL (requires reboot)
+$path = "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Server"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "Enabled" -Value 0 -Type DWord
+Set-ItemProperty -Path $path -Name "DisabledByDefault" -Value 1 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path`,
+    description:    `Disables the deprecated TLS 1.1 protocol in Windows SCHANNEL for server listeners. TLS 1.1 lacks modern AEAD cipher suites (GCM/ChaCha20) and SHA-256 integrity and was deprecated by RFC 8996 in favor of TLS 1.2 and TLS 1.3.`,
+    compliance:     ["NIST SP 800-52r2 cryptographic hardening", "NIST SP 800-52", "PCI-DSS"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `TLS-002 Disable Legacy TLS 1.1 Server Protocol (SCHANNEL) Windows Security T1040 T1040 T1557 T1557 HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\SecurityProviders\\\\SCHANNEL\\\\Protocols\\\\TLS 1.1\\\\Server  No direct OMA-URI Disables the deprecated TLS 1.1 protocol in Windows SCHANNEL for server listeners. TLS 1.1 lacks modern AEAD cipher suites (GCM/ChaCha20) and SHA-256 integrity and was deprecated by RF`,
+  },
+  {
+    id:             "TLS-003",
+    name:           `Disable Weak RC4 128/128 Cipher in SCHANNEL`,
+    category:       'Windows Security',
+    risk_level:     'High',
+    mitre:          ["T1040", "T1040", "T1600", "T1600"],
+    registry_path:  `HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\RC4 128/128`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Disable RC4 128/128 cipher in SCHANNEL (requires reboot)
+$path = "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Ciphers\\RC4 128/128"
+if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+Set-ItemProperty -Path $path -Name "Enabled" -Value 0 -Type DWord
+
+# Verify
+Get-ItemProperty -Path $path -Name "Enabled"`,
+    description:    `Disables the cryptographically broken RC4 128/128 stream cipher in Windows SCHANNEL. RC4 has statistical biases allowing plaintext recovery (Bar Mitzvah / NOMORE attacks) and is banned by RFC 7465 and modern compliance frameworks.`,
+    compliance:     ["DISA STIG server baseline", "DISA STIG", "NIST SP 800-53", "PCI-DSS"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `TLS-003 Disable Weak RC4 128/128 Cipher in SCHANNEL Windows Security T1040 T1040 T1600 T1600 HKLM\\\\SYSTEM\\\\CurrentControlSet\\\\Control\\\\SecurityProviders\\\\SCHANNEL\\\\Ciphers\\\\RC4 128/128  No direct OMA-URI Disables the cryptographically broken RC4 128/128 stream cipher in Windows SCHANNEL. RC4 has statistical biases allowing plaintext recovery (Bar Mitzvah / NOMORE attacks) and is banned by RFC 7465`,
+  },
+  {
+    id:             "TLS-004",
+    name:           `Enforce Strong TLS 1.2+ Cryptography in .NET Framework`,
+    category:       'Windows Security',
+    risk_level:     'Medium',
+    mitre:          ["T1040", "T1040", "T1557", "T1557"],
+    registry_path:  `HKLM\\SOFTWARE\\Microsoft\\.NETFramework\\v4.0.30319`,
+    registry_value: ``,
+    oma_uri:        `No direct OMA-URI`,
+    powershell:     `# Enforce strong TLS in .NET Framework 4.x (64-bit & 32-bit)
+foreach ($path in @(
+  "HKLM:\\SOFTWARE\\Microsoft\\.NETFramework\\v4.0.30319",
+  "HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\.NETFramework\\v4.0.30319"
+)) {
+  if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+  Set-ItemProperty -Path $path -Name "SchUseStrongCrypto" -Value 1 -Type DWord
+  Set-ItemProperty -Path $path -Name "SystemDefaultTlsVersions" -Value 1 -Type DWord
+}
+
+# Verify
+Get-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\.NETFramework\\v4.0.30319" -Name SchUseStrongCrypto, SystemDefaultTlsVersions`,
+    description:    `Forces .NET Framework 4.x applications (including Windows PowerShell 5.1 and PowerShellGet) to use OS-default strong TLS versions (TLS 1.2/1.3) rather than defaulting to legacy TLS 1.0. Required on hardened hosts after disabling TLS 1.0/1.1.`,
+    compliance:     ["NIST SP 800-53", "PCI-DSS"],
+    applies_to:     'Windows 10+ / Server 2016+',
+    raw:            `TLS-004 Enforce Strong TLS 1.2+ Cryptography in .NET Framework Windows Security T1040 T1040 T1557 T1557 HKLM\\\\SOFTWARE\\\\Microsoft\\\\.NETFramework\\\\v4.0.30319  No direct OMA-URI Forces .NET Framework 4.x applications (including Windows PowerShell 5.1 and PowerShellGet) to use OS-default strong TLS versions (TLS 1.2/1.3) rather than defaulting to legacy TLS 1.0. Required on hardened hosts after disab`,
   },
   {
     id:             "WU-001",
