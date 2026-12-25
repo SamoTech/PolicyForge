@@ -1,3 +1,31 @@
+# PolicyForge robots.txt — Search Engines & AI Retrieval Crawlers Welcome
+# LLM Context Index: https://ms-gpo.vercel.app/llms.txt
+# Full Policy Catalog: https://ms-gpo.vercel.app/llms-full.txt
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
 User-agent: *
 Allow: /
 
