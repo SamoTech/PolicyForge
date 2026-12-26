@@ -49,6 +49,7 @@ export const metadata: Metadata = {
       'Search 232 Windows security baselines and export ready-to-run PowerShell, Registry, LGPO.exe, rollback, and Intune OMA-URI baselines.',
     images: ['/og-image.jpg'],
   },
+  verification: { google: 'X1nxK0xQYEDawvMKfYbIV2WzUE-1vajOWhLT_SnAtGg' },
   robots: {
     index: true,
     follow: true,
@@ -70,7 +71,7 @@ const COLOR_SCHEME_INIT = `try{var v=localStorage.getItem('color-scheme');docume
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
-      <head>
+      <head><script async src="https://www.googletagmanager.com/gtag/js?id=G-4SYTE8M64E"></script><script dangerouslySetInnerHTML={{__html:`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-4SYTE8M64E');`}} />
         <meta name="color-scheme" content="light dark" />
         <link rel="alternate" type="text/plain" href="https://ms-gpo.vercel.app/llms.txt" title="PolicyForge LLM Context (llms.txt)" />
         <link rel="alternate" type="application/rss+xml" href="https://ms-gpo.vercel.app/weekly/feed.xml" title="PolicyForge — Policy of the Week RSS" />
