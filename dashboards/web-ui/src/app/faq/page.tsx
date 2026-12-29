@@ -48,7 +48,7 @@ export default async function FaqPage() {
     ],
     [
       'Do you collect or upload my files or registry data?',
-      'No accounts, no backend database, and zero file uploads. The Config Compare tool (/compare/) and PDF report generator run 100% client-side in your browser. The site uses privacy-friendly Vercel Analytics for anonymous page views only.',
+      'No accounts, no backend database, and zero file uploads. The Config Compare tool (/compare/), PDF report generator, and offline Windows Audit Tool run 100% locally on your machine. The website uses Vercel Web Analytics and Google Analytics 4 (GA4) for aggregate traffic and search analytics only — see /privacy/ for details.',
     ],
     [
       'How do I contribute a policy and what license is it under?',

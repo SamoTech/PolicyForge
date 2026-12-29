@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import './globals.css';
@@ -71,7 +72,7 @@ const COLOR_SCHEME_INIT = `try{var v=localStorage.getItem('color-scheme');docume
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
-      <head><script async src="https://www.googletagmanager.com/gtag/js?id=G-4SYTE8M64E"></script><script dangerouslySetInnerHTML={{__html:`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-4SYTE8M64E');`}} />
+      <head>
         <meta name="color-scheme" content="light dark" />
         <link rel="alternate" type="text/plain" href="https://ms-gpo.vercel.app/llms.txt" title="PolicyForge LLM Context (llms.txt)" />
         <link rel="alternate" type="application/rss+xml" href="https://ms-gpo.vercel.app/weekly/feed.xml" title="PolicyForge — Policy of the Week RSS" />
@@ -80,6 +81,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Analytics />
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-4SYTE8M64E"
+          strategy="afterInteractive"
+        />
+        <Script id="ga4-init" strategy="afterInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-4SYTE8M64E');`}
+        </Script>
       </body>
     </html>
   );

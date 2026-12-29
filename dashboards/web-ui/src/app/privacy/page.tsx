@@ -3,19 +3,21 @@ import SiteChrome from '@/components/SiteChrome';
 
 export const metadata: Metadata = {
   title: 'Privacy — PolicyForge',
-  description: 'PolicyForge has no accounts and collects no personal data.',
+  description:
+    'PolicyForge privacy policy: no accounts, zero file uploads, offline Windows audit tool, and aggregate analytics disclosure (Vercel Web Analytics and Google Analytics 4).',
   alternates: { canonical: '/privacy/' },
 };
 
 export default function PrivacyPage() {
   return (
-    <SiteChrome title="Privacy" lead="Short version: we do not collect personal data.">
+    <SiteChrome title="Privacy" lead="Short version: no accounts, no paywalls, and your files or registry data never leave your device.">
       <ul>
-        <li>No accounts, tracking cookies, or forms.</li>
-        <li>Anonymous page-view statistics via Vercel Web Analytics.</li>
-        <li>Your baseline basket and theme are stored only in your browser (localStorage).</li>
-        <li>The Windows Audit Tool runs locally and uploads nothing.</li>
-        <li>Questions: open an issue on GitHub.</li>
+        <li><strong>No accounts or forms:</strong> PolicyForge has no sign-up, login, or backend database.</li>
+        <li><strong>Aggregate traffic analytics:</strong> We use <strong>Vercel Web Analytics</strong> and <strong>Google Analytics 4 (GA4)</strong> to measure aggregate page views, popular policies, and search referrals so we know which Windows security topics to expand next.</li>
+        <li><strong>Browser-only preferences:</strong> Your baseline basket and light/dark theme are stored locally in your browser (<code>localStorage</code>).</li>
+        <li><strong>100% local Config Compare &amp; PDF export:</strong> Files dropped into <code>/compare/</code> (<code>.reg</code>, <code>gpresult /h</code> HTML, or Audit CSV) are parsed strictly inside your browser — nothing is uploaded to any server.</li>
+        <li><strong>Offline Windows Audit Tool:</strong> <code>PolicyForge-Audit.ps1</code> runs locally, makes zero system modifications, and sends zero telemetry.</li>
+        <li><strong>Questions or privacy requests:</strong> Open an issue on <a href="https://github.com/SamoTech/PolicyForge/issues" target="_blank" rel="noopener noreferrer">GitHub</a> or email <code>ossam.hashim@gmail.com</code>.</li>
       </ul>
     </SiteChrome>
   );
