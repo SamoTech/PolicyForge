@@ -15,11 +15,36 @@ export default async function ComparePage() {
   const policies = await fetchAllPolicies();
   const checks = buildBaselineChecks(policies);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: 'PolicyForge Browser Baseline Config Diff & PDF Reporter',
+        applicationCategory: 'SecurityApplication',
+        operatingSystem: 'All',
+        url: 'https://ms-gpo.vercel.app/compare/',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description:
+          'Compare a Windows .reg export, gpresult /h HTML report, or PolicyForge Audit CSV against security baselines 100% locally in the browser and generate a 1-page PDF hardening report.',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ms-gpo.vercel.app/' },
+          { '@type': 'ListItem', position: 2, name: 'Config Compare', item: 'https://ms-gpo.vercel.app/compare/' },
+        ],
+      },
+    ],
+  };
+
   return (
     <SiteChrome
       title="Compare Config Against Baseline"
       lead="Drop a .reg export, gpresult /h HTML report, or PolicyForge-Audit CSV to spot missing or non-compliant settings sorted by risk. Runs 100% in your browser."
     >
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <CompareClient checks={checks} />
     </SiteChrome>
   );

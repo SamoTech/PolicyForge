@@ -15,11 +15,35 @@ export default async function CompliancePage() {
   const policies = await fetchAllPolicies();
   const frameworks = buildComplianceMatrix(policies);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: 'PolicyForge Compliance Framework Matrix',
+        applicationCategory: 'SecurityApplication',
+        operatingSystem: 'All',
+        url: 'https://ms-gpo.vercel.app/compliance/',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description: `Browse ${policies.length} Windows security policies mapped to CIS Benchmarks, DISA STIG, Microsoft Security Baselines, NIST SP 800, Essential Eight, PCI-DSS, and HIPAA.`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ms-gpo.vercel.app/' },
+          { '@type': 'ListItem', position: 2, name: 'Compliance Matrix', item: 'https://ms-gpo.vercel.app/compliance/' },
+        ],
+      },
+    ],
+  };
+
   return (
     <SiteChrome
       title="Compliance Framework Matrix"
       lead={`Filter PolicyForge's ${policies.length} documented Windows policies by CIS Benchmark, DISA STIG, Microsoft Security Baseline, NIST SP 800, Essential Eight, PCI-DSS, or HIPAA — and load exportable baselines in one click.`}
     >
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <ComplianceClient frameworks={frameworks} />
     </SiteChrome>
   );

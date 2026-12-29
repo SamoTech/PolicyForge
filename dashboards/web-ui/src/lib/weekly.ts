@@ -23,6 +23,13 @@ const SITE = 'https://ms-gpo.vercel.app';
 /** Dated weekly spotlight schedule derived from real PolicyForge Critical policies. */
 export const WEEKLY_SCHEDULE: WeeklyScheduleItem[] = [
   {
+    week: '2026-W53',
+    date: '2026-12-29',
+    policyId: 'AD-002',
+    whyNow:
+      'NTLM relay to LDAPS (AD CS ESC8 and RBCD takeover) still works even when LDAP signing is enabled if Channel Binding Tokens (CBT) are not enforced. Setting LdapEnforceChannelBinding=2 on Domain Controllers closes the relay gap without breaking modern Windows clients.',
+  },
+  {
     week: '2026-W52',
     date: '2026-12-24',
     policyId: 'CRED-001',

@@ -22,11 +22,30 @@ export default async function WeeklyPage() {
   const policies = await fetchAllPolicies();
   const entries = buildWeeklyEntries(policies);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'PolicyForge — Policy of the Week',
+    url: 'https://ms-gpo.vercel.app/weekly/',
+    description:
+      'Weekly spotlight on high-impact Windows security policies with registry values, MITRE ATT&CK context, and direct links.',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: entries.map((e, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: `${e.week}: ${e.policy.id} — ${e.policy.name}`,
+        url: e.anchorUrl,
+      })),
+    },
+  };
+
   return (
     <SiteChrome
       title="Policy of the Week"
       lead="One high-impact Windows security baseline policy every week — practical context, recommended values, and a direct permalink you can share."
     >
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 18 }}>
         <a className="pf-btn pf-btn-sm" href="/weekly/feed.xml">
           Subscribe via RSS (feed.xml)
