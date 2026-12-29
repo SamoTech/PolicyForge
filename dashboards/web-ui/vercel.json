@@ -7,6 +7,19 @@
       "dependabot/**": false
     }
   },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        { "type": "host", "value": "ms-gpo.vercel.app" }
+      ],
+      "missing": [
+        { "type": "header", "key": "x-hub-proxy", "value": "ossama-hashim-cv-hub" }
+      ],
+      "destination": "https://ossama-hashim.cv/tools/policyforge/:path*",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
