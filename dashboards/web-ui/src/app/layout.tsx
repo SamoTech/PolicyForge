@@ -68,11 +68,13 @@ export const metadata: Metadata = {
 };
 
 const COLOR_SCHEME_INIT = `try{var v=localStorage.getItem('color-scheme');document.querySelector('meta[name="color-scheme"]').content=v==='light'||v==='dark'?v:'light dark';}catch(e){}`;
+const CANONICAL_REDIRECT = `if(location.hostname==='ms-gpo.vercel.app'){var p=location.pathname==='/'?'':location.pathname;location.replace('https://ossama-hashim.cv/tools/policyforge'+p+location.search+location.hash);}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: CANONICAL_REDIRECT }} />
         <meta name="color-scheme" content="light dark" />
         <link rel="alternate" type="text/plain" href="https://ms-gpo.vercel.app/llms.txt" title="PolicyForge LLM Context (llms.txt)" />
         <link rel="alternate" type="application/rss+xml" href="https://ms-gpo.vercel.app/weekly/feed.xml" title="PolicyForge — Policy of the Week RSS" />
