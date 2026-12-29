@@ -23,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ms-gpo.vercel.app'),
+  metadataBase: new URL('https://ossama-hashim.cv/tools/policyforge'),
   title: 'PolicyForge — Windows Security Policy Intelligence',
   description:
     'Search 232 Windows security baselines with Group Policy paths, registry keys, PowerShell scripts, Intune OMA-URIs, compliance mappings, and MITRE ATT&CK techniques. Export ready-to-run .ps1, .reg, LGPO.exe, rollback, and Intune CSV baselines.',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     title: 'PolicyForge — Windows Security Policy Intelligence',
     description:
       'Search 232 Windows security baselines and export ready-to-run PowerShell, Registry, LGPO.exe, rollback, and Intune OMA-URI baselines.',
-    url: 'https://ms-gpo.vercel.app',
+    url: 'https://ossama-hashim.cv/tools/policyforge',
     siteName: 'PolicyForge',
     type: 'website',
     images: [
