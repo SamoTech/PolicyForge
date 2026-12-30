@@ -26,7 +26,7 @@ export default async function WeeklyPage() {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'PolicyForge — Policy of the Week',
-    url: 'https://ms-gpo.vercel.app/weekly/',
+    url: 'https://ossama-hashim.cv/tools/policyforge/weekly/',
     description:
       'Weekly spotlight on high-impact Windows security policies with registry values, MITRE ATT&CK context, and direct links.',
     mainEntity: {

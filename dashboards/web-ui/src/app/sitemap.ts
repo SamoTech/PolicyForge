@@ -4,7 +4,7 @@ import { ARABIC_TOP_20 } from '@/lib/arabic';
 
 export const dynamic = 'force-static';
 
-const SITE = 'https://ms-gpo.vercel.app';
+const SITE = 'https://ossama-hashim.cv/tools/policyforge';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const policies = await fetchAllPolicies();

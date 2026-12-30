@@ -148,7 +148,7 @@ export function generateAuditScript(policies: Policy[]): string {
 
 .LICENSEURI https://github.com/SamoTech/PolicyForge/blob/main/LICENSE
 
-.PROJECTURI https://ms-gpo.vercel.app/tool/
+.PROJECTURI https://ossama-hashim.cv/tools/policyforge/tool/
 
 .RELEASENOTES
 v${AUDIT_TOOL_VERSION}: Expanded read-only coverage to ${policyCount} PolicyForge policies (${regCount} registry checks + ${secCount} read-only secedit Account Policy checks) out of ${policies.length} documented policies. Strictly read-only: makes zero changes to Windows.
@@ -168,7 +168,7 @@ v${AUDIT_TOOL_VERSION}: Expanded read-only coverage to ${policyCount} PolicyForg
 .EXAMPLE
   Install-Script -Name PolicyForge-Audit -Scope CurrentUser; PolicyForge-Audit.ps1
 .NOTES
-  Version ${AUDIT_TOOL_VERSION} - https://ms-gpo.vercel.app/tool/ - https://github.com/SamoTech/PolicyForge
+  Version ${AUDIT_TOOL_VERSION} - https://ossama-hashim.cv/tools/policyforge/tool/ - https://github.com/SamoTech/PolicyForge
 #>
 [CmdletBinding()]
 param(
@@ -278,7 +278,7 @@ $html = Join-Path $OutDir "PolicyForge-Audit-$stamp.html"
 $results | Export-Csv -Path $csv -NoTypeInformation -Encoding UTF8
 
 $style = '<style>body{font-family:Segoe UI,sans-serif;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 8px;font-size:13px}th{background:#0078d4;color:#fff}</style>'
-$pre = "<h1>PolicyForge Audit v${AUDIT_TOOL_VERSION}</h1><p>$env:COMPUTERNAME - $(Get-Date) - Score <b>$score%</b> ($ok compliant / $bad non-compliant / $nc not configured of $evaluated evaluated)</p><p>Strictly read-only report. Upload the CSV to https://ms-gpo.vercel.app/compare/ for a 1-page PDF executive summary.</p>"
+$pre = "<h1>PolicyForge Audit v${AUDIT_TOOL_VERSION}</h1><p>$env:COMPUTERNAME - $(Get-Date) - Score <b>$score%</b> ($ok compliant / $bad non-compliant / $nc not configured of $evaluated evaluated)</p><p>Strictly read-only report. Upload the CSV to https://ossama-hashim.cv/tools/policyforge/compare/ for a 1-page PDF executive summary.</p>"
 $results | Sort-Object Status, Risk | ConvertTo-Html -Head $style -PreContent $pre | Out-File $html -Encoding UTF8
 
 Write-Host "CSV : $csv"

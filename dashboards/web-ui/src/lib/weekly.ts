@@ -18,7 +18,7 @@ export interface WeeklyEntry {
   policyUrl: string;
 }
 
-const SITE = 'https://ms-gpo.vercel.app';
+const SITE = 'https://ossama-hashim.cv/tools/policyforge';
 
 /** Dated weekly spotlight schedule derived from real PolicyForge Critical policies. */
 export const WEEKLY_SCHEDULE: WeeklyScheduleItem[] = [

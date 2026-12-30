@@ -123,7 +123,7 @@ export default function PolicyModal({
   };
 
   const policyPagePath = `/policies/${encodeURIComponent(policy.id)}/`;
-  const shareUrl = `https://ms-gpo.vercel.app${policyPagePath}`;
+  const shareUrl = `https://ossama-hashim.cv/tools/policyforge${policyPagePath}`;
 
   return (
     <dialog

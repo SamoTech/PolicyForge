@@ -23,7 +23,7 @@ export default async function CompliancePage() {
         name: 'PolicyForge Compliance Framework Matrix',
         applicationCategory: 'SecurityApplication',
         operatingSystem: 'All',
-        url: 'https://ms-gpo.vercel.app/compliance/',
+        url: 'https://ossama-hashim.cv/tools/policyforge/compliance/',
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description: `Browse ${policies.length} Windows security policies mapped to CIS Benchmarks, DISA STIG, Microsoft Security Baselines, NIST SP 800, Essential Eight, PCI-DSS, and HIPAA.`,
@@ -31,8 +31,8 @@ export default async function CompliancePage() {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ms-gpo.vercel.app/' },
-          { '@type': 'ListItem', position: 2, name: 'Compliance Matrix', item: 'https://ms-gpo.vercel.app/compliance/' },
+          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ossama-hashim.cv/tools/policyforge/' },
+          { '@type': 'ListItem', position: 2, name: 'Compliance Matrix', item: 'https://ossama-hashim.cv/tools/policyforge/compliance/' },
         ],
       },
     ],

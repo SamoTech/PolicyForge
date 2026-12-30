@@ -7,7 +7,7 @@ import { fetchAllPolicies } from '@/lib/github';
 import { ARABIC_TOP_20, getArabicTopPolicies, RISK_AR } from '@/lib/arabic';
 import { hasDirectOmaUri } from '@/lib/policy-types';
 
-const SITE = 'https://ms-gpo.vercel.app';
+const SITE = 'https://ossama-hashim.cv/tools/policyforge';
 
 export const dynamicParams = false;
 

@@ -23,7 +23,7 @@ export default async function MitrePage() {
         name: 'PolicyForge MITRE ATT&CK Defense Matrix',
         applicationCategory: 'SecurityApplication',
         operatingSystem: 'All',
-        url: 'https://ms-gpo.vercel.app/mitre/',
+        url: 'https://ossama-hashim.cv/tools/policyforge/mitre/',
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description: `Interactive matrix mapping ${matrix.mappedPolicyCount} Windows security policies across ${matrix.uniqueTechniqueCount} MITRE ATT&CK Enterprise techniques and ${matrix.tactics.length} tactics.`,
@@ -31,8 +31,8 @@ export default async function MitrePage() {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ms-gpo.vercel.app/' },
-          { '@type': 'ListItem', position: 2, name: 'MITRE ATT&CK Matrix', item: 'https://ms-gpo.vercel.app/mitre/' },
+          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ossama-hashim.cv/tools/policyforge/' },
+          { '@type': 'ListItem', position: 2, name: 'MITRE ATT&CK Matrix', item: 'https://ossama-hashim.cv/tools/policyforge/mitre/' },
         ],
       },
     ],
