@@ -75,8 +75,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: CANONICAL_REDIRECT }} />
         <meta name="color-scheme" content="light dark" />
-        <link rel="alternate" type="text/plain" href="https://ms-gpo.vercel.app/llms.txt" title="PolicyForge LLM Context (llms.txt)" />
-        <link rel="alternate" type="application/rss+xml" href="https://ms-gpo.vercel.app/weekly/feed.xml" title="PolicyForge — Policy of the Week RSS" />
+        <link rel="alternate" type="text/plain" href="https://ossama-hashim.cv/tools/policyforge/llms.txt" title="PolicyForge LLM Context (llms.txt)" />
+        <link rel="alternate" type="application/rss+xml" href="https://ossama-hashim.cv/tools/policyforge/weekly/feed.xml" title="PolicyForge — Policy of the Week RSS" />
         <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT }} />
       </head>
       <body>
