@@ -1,6 +1,6 @@
 import { Mail } from 'lucide-react';
 
-export const CONSULTING_EMAIL = 'ossam.hashim@gmail.com';
+export const CONSULTING_EMAIL = 'contact@ossama-hashim.cv';
 const MAILTO_HREF = `mailto:${CONSULTING_EMAIL}?subject=${encodeURIComponent(
   'PolicyForge — Remote Windows Hardening & GPO Work',
 )}`;

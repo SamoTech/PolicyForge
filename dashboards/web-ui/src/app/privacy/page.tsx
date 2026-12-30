@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         <li><strong>Browser-only preferences:</strong> Your baseline basket and light/dark theme are stored locally in your browser (<code>localStorage</code>).</li>
         <li><strong>100% local Config Compare &amp; PDF export:</strong> Files dropped into <code>/compare/</code> (<code>.reg</code>, <code>gpresult /h</code> HTML, or Audit CSV) are parsed strictly inside your browser — nothing is uploaded to any server.</li>
         <li><strong>Offline Windows Audit Tool:</strong> <code>PolicyForge-Audit.ps1</code> runs locally, makes zero system modifications, and sends zero telemetry.</li>
-        <li><strong>Questions or privacy requests:</strong> Open an issue on <a href="https://github.com/SamoTech/PolicyForge/issues" target="_blank" rel="noopener noreferrer">GitHub</a> or email <code>ossam.hashim@gmail.com</code>.</li>
+        <li><strong>Questions or privacy requests:</strong> Open an issue on <a href="https://github.com/SamoTech/PolicyForge/issues" target="_blank" rel="noopener noreferrer">GitHub</a> or email <code>support@ossama-hashim.cv</code>.</li>
       </ul>
     </SiteChrome>
   );
