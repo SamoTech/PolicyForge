@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import BrandLogo from './BrandLogo';
 import SiteNav from './SiteNav';
 
-export const PORTFOLIO_URL = 'https://ossama-hashim.web.app';
+export const PORTFOLIO_URL = 'https://ossama-hashim.cv/';
 export const REPO_URL = 'https://github.com/SamoTech/PolicyForge';
 
 export default function SiteChrome({
@@ -42,6 +42,10 @@ export default function SiteChrome({
             Built by{' '}
             <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
               Ossama Hashim
+            </a>{' '}
+            ·{' '}
+            <a href="https://ossama-hashim.cv/books/claude-skills-for-small-business/">
+              60 Free Claude Skills Book
             </a>{' '}
             ·{' '}
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
