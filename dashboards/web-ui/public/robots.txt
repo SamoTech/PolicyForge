@@ -1,6 +1,6 @@
 # PolicyForge robots.txt — Search Engines & AI Retrieval Crawlers Welcome
-# LLM Context Index: https://ms-gpo.vercel.app/llms.txt
-# Full Policy Catalog: https://ms-gpo.vercel.app/llms-full.txt
+# LLM Context Index: https://ossama-hashim.cv/tools/policyforge/llms.txt
+# Full Policy Catalog: https://ossama-hashim.cv/tools/policyforge/llms-full.txt
 
 User-agent: Googlebot
 Allow: /
@@ -29,4 +29,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://ms-gpo.vercel.app/sitemap.xml
+Sitemap: https://ossama-hashim.cv/tools/policyforge/sitemap.xml

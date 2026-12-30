@@ -54,7 +54,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${policy.id}: ${policy.name} — PolicyForge`,
       description: desc.slice(0, 160),
-      url: `https://ms-gpo.vercel.app${enPath}`,
+      url: `https://ossama-hashim.cv/tools/policyforge${enPath}`,
       type: 'article',
     },
   };
@@ -84,7 +84,7 @@ export default async function PolicyDetailPage({
   const hasOma = hasDirectOmaUri(policy.oma_uri);
   const canExport = hasMachineMapping(policy);
   const summary = getPolicySummary(policy);
-  const canonicalUrl = `https://ms-gpo.vercel.app/policies/${encodeURIComponent(policy.id)}/`;
+  const canonicalUrl = `https://ossama-hashim.cv/tools/policyforge/policies/${encodeURIComponent(policy.id)}/`;
 
   // Related policies by shared MITRE ATT&CK techniques or category (excluding self & direct neighbors)
   const excludeIds = new Set([policy.id, prevPolicy?.id, nextPolicy?.id].filter(Boolean));
@@ -152,7 +152,7 @@ export default async function PolicyDetailPage({
         dateModified,
         articleSection: policy.category,
         keywords: [policy.id, policy.category, `${policy.risk_level} Risk`, 'Windows Group Policy', ...policy.mitre, ...policy.compliance].join(', '),
-        isPartOf: { '@id': 'https://ms-gpo.vercel.app/#website' },
+        isPartOf: { '@id': 'https://ossama-hashim.cv/tools/policyforge/#website' },
         author: {
           '@type': 'Person',
           name: 'Ossama Hashim',
@@ -161,19 +161,19 @@ export default async function PolicyDetailPage({
         publisher: {
           '@type': 'Organization',
           name: 'PolicyForge',
-          url: 'https://ms-gpo.vercel.app',
+          url: 'https://ossama-hashim.cv/tools/policyforge',
         },
         license: 'https://github.com/SamoTech/PolicyForge/blob/main/LICENSE',
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ms-gpo.vercel.app/' },
+          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ossama-hashim.cv/tools/policyforge/' },
           {
             '@type': 'ListItem',
             position: 2,
             name: policy.category,
-            item: `https://ms-gpo.vercel.app/?cat=${encodeURIComponent(policy.category)}`,
+            item: `https://ossama-hashim.cv/tools/policyforge/?cat=${encodeURIComponent(policy.category)}`,
           },
           { '@type': 'ListItem', position: 3, name: policy.id, item: canonicalUrl },
         ],

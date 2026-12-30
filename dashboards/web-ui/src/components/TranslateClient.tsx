@@ -40,7 +40,7 @@ function buildIntuneProfileJson(rec: IntuneTranslationRecord): string {
     {
       '@odata.type': '#microsoft.graph.windows10CustomConfiguration',
       displayName: `PolicyForge - ${rec.id}`,
-      description: `Generated from https://ms-gpo.vercel.app/policies/${rec.id}/`,
+      description: `Generated from https://ossama-hashim.cv/tools/policyforge/policies/${rec.id}/`,
       omaSettings: [setting],
     },
     null,

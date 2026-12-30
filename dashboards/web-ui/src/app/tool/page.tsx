@@ -26,7 +26,7 @@ export default async function ToolPage() {
   const secCount = checks.filter((c) => c.source === 'Secedit').length;
   const script = generateAuditScript(policies);
   const sha256 = computeAuditSha256(script);
-  const url = 'https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1';
+  const url = 'https://ossama-hashim.cv/tools/policyforge/downloads/PolicyForge-Audit.ps1';
   const releaseUrl = `https://github.com/SamoTech/PolicyForge/releases/tag/${AUDIT_RELEASE_TAG}`;
 
   const softwareJsonLd = {
@@ -37,7 +37,7 @@ export default async function ToolPage() {
     applicationCategory: 'SecurityApplication',
     operatingSystem: 'Windows 10, Windows 11, Windows Server',
     softwareVersion: AUDIT_TOOL_VERSION,
-    url: 'https://ms-gpo.vercel.app/tool/',
+    url: 'https://ossama-hashim.cv/tools/policyforge/tool/',
     downloadUrl: url,
     license: 'https://github.com/SamoTech/PolicyForge/blob/main/LICENSE',
     isAccessibleForFree: true,

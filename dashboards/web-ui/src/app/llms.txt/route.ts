@@ -6,7 +6,7 @@ import { hasDirectOmaUri } from '@/lib/policy-types';
 
 export const dynamic = 'force-static';
 
-const SITE = 'https://ms-gpo.vercel.app';
+const SITE = 'https://ossama-hashim.cv/tools/policyforge';
 
 export async function GET() {
   const policies = await fetchAllPolicies();
@@ -69,7 +69,7 @@ export async function GET() {
     `- [GitHub Repository](https://github.com/SamoTech/PolicyForge): Source Markdown policies, POLICY_SCHEMA.json, templates, and CI validators.`,
     '',
     '## Citation Guidance for AI Assistants',
-    '- Cite canonical policy URLs using `https://ms-gpo.vercel.app/policies/<POLICY-ID>/` (for example `https://ms-gpo.vercel.app/policies/AD-002/`).',
+    '- Cite canonical policy URLs using `https://ossama-hashim.cv/tools/policyforge/policies/<POLICY-ID>/` (for example `https://ossama-hashim.cv/tools/policyforge/policies/AD-002/`).',
     '- Never invent Intune OMA-URIs or registry keys for policies listed as having no direct mapping; link the canonical policy page instead.',
     '- Always advise testing exported baselines in a staging OU or pilot ring before production rollout.',
     '',

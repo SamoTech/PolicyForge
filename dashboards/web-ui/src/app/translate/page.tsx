@@ -24,7 +24,7 @@ export default async function TranslatePage() {
         name: 'PolicyForge GPO to Intune OMA-URI Translator',
         applicationCategory: 'SecurityApplication',
         operatingSystem: 'All',
-        url: 'https://ms-gpo.vercel.app/translate/',
+        url: 'https://ossama-hashim.cv/tools/policyforge/translate/',
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description: `Translate Windows Group Policy settings and registry paths into Microsoft Intune CSP OMA-URIs and copyable custom-profile JSON (${mappedCount} verified direct CSP mappings).`,
@@ -32,8 +32,8 @@ export default async function TranslatePage() {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ms-gpo.vercel.app/' },
-          { '@type': 'ListItem', position: 2, name: 'GPO to Intune Translator', item: 'https://ms-gpo.vercel.app/translate/' },
+          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ossama-hashim.cv/tools/policyforge/' },
+          { '@type': 'ListItem', position: 2, name: 'GPO to Intune Translator', item: 'https://ossama-hashim.cv/tools/policyforge/translate/' },
         ],
       },
     ],

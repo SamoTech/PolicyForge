@@ -3,7 +3,7 @@ import { getPolicySummary, hasDirectOmaUri, RISK_ORDER } from '@/lib/policy-type
 
 export const dynamic = 'force-static';
 
-const SITE = 'https://ms-gpo.vercel.app';
+const SITE = 'https://ossama-hashim.cv/tools/policyforge';
 
 export async function GET() {
   const policies = await fetchAllPolicies();

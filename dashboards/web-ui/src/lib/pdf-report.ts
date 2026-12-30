@@ -186,8 +186,8 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
   const highCount = result.findings.filter((f) => f.check.risk === 'High').length;
   const actions = [
     `1. Prioritize remediation for ${critCount} Critical and ${highCount} High gaps listed above first.`,
-    '2. Export a .ps1, .reg, LGPO.txt, or Intune CSV baseline at https://ms-gpo.vercel.app and pilot in a test OU.',
-    '3. Re-run PolicyForge-Audit.ps1 (https://ms-gpo.vercel.app/tool/) after rollout to verify score improvement.',
+    '2. Export a .ps1, .reg, LGPO.txt, or Intune CSV baseline at https://ossama-hashim.cv/tools/policyforge and pilot in a test OU.',
+    '3. Re-run PolicyForge-Audit.ps1 (https://ossama-hashim.cv/tools/policyforge/tool/) after rollout to verify score improvement.',
   ];
   actions.forEach((line, i) => {
     drawText(line, MARGIN, actionsTop - 18 - i * 16, 8.8, 'F1', [51, 65, 85], 125);
@@ -197,7 +197,7 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
   const footerY = 54;
   drawLine(MARGIN, footerY + 18, PAGE_W - MARGIN, footerY + 18, [203, 213, 225]);
   drawText(
-    'Prepared with PolicyForge (https://ms-gpo.vercel.app)  |  Remote Windows hardening & GPO consulting:',
+    'Prepared with PolicyForge (https://ossama-hashim.cv/tools/policyforge)  |  Remote Windows hardening & GPO consulting:',
     MARGIN,
     footerY + 5,
     8,

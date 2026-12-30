@@ -13,7 +13,7 @@ const ABOUT_JSONLD = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   name: 'About PolicyForge',
-  url: 'https://ms-gpo.vercel.app/about/',
+  url: 'https://ossama-hashim.cv/tools/policyforge/about/',
   mainEntity: {
     '@type': 'Person',
     name: 'Ossama Hashim',

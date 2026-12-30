@@ -75,23 +75,23 @@ export default async function Home() {
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': 'https://ms-gpo.vercel.app/#website',
+        '@id': 'https://ossama-hashim.cv/tools/policyforge/#website',
         name: 'PolicyForge',
-        url: 'https://ms-gpo.vercel.app/',
+        url: 'https://ossama-hashim.cv/tools/policyforge/',
         description: `Open-source Windows security policy library (${policies.length} policies) with Group Policy paths, registry keys, Intune OMA-URIs, MITRE ATT&CK mappings, and a read-only Windows audit tool.`,
         inLanguage: ['en', 'ar'],
         potentialAction: {
           '@type': 'SearchAction',
-          target: 'https://ms-gpo.vercel.app/?q={search_term_string}',
+          target: 'https://ossama-hashim.cv/tools/policyforge/?q={search_term_string}',
           'query-input': 'required name=search_term_string',
         },
       },
       {
         '@type': 'Dataset',
-        '@id': 'https://ms-gpo.vercel.app/#dataset',
+        '@id': 'https://ossama-hashim.cv/tools/policyforge/#dataset',
         name: 'PolicyForge Windows Security Policy Dataset',
         description: `${policies.length} Windows 10, Windows 11, Windows Server, Defender, Edge, and Office security policies mapped to Group Policy, Registry, PowerShell, Intune OMA-URI (${intuneCount} direct), and MITRE ATT&CK (${mitreCount} mapped).`,
-        url: 'https://ms-gpo.vercel.app/',
+        url: 'https://ossama-hashim.cv/tools/policyforge/',
         license: 'https://github.com/SamoTech/PolicyForge/blob/main/LICENSE',
         isAccessibleForFree: true,
         creator: {
@@ -104,12 +104,12 @@ export default async function Home() {
           {
             '@type': 'DataDownload',
             encodingFormat: 'application/json',
-            contentUrl: 'https://ms-gpo.vercel.app/data/policies.json',
+            contentUrl: 'https://ossama-hashim.cv/tools/policyforge/data/policies.json',
           },
           {
             '@type': 'DataDownload',
             encodingFormat: 'text/plain',
-            contentUrl: 'https://ms-gpo.vercel.app/llms-full.txt',
+            contentUrl: 'https://ossama-hashim.cv/tools/policyforge/llms-full.txt',
           },
         ],
       },

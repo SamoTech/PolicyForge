@@ -23,7 +23,7 @@ export default async function ComparePage() {
         name: 'PolicyForge Browser Baseline Config Diff & PDF Reporter',
         applicationCategory: 'SecurityApplication',
         operatingSystem: 'All',
-        url: 'https://ms-gpo.vercel.app/compare/',
+        url: 'https://ossama-hashim.cv/tools/policyforge/compare/',
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description:
@@ -32,8 +32,8 @@ export default async function ComparePage() {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ms-gpo.vercel.app/' },
-          { '@type': 'ListItem', position: 2, name: 'Config Compare', item: 'https://ms-gpo.vercel.app/compare/' },
+          { '@type': 'ListItem', position: 1, name: 'Policies', item: 'https://ossama-hashim.cv/tools/policyforge/' },
+          { '@type': 'ListItem', position: 2, name: 'Config Compare', item: 'https://ossama-hashim.cv/tools/policyforge/compare/' },
         ],
       },
     ],

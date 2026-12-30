@@ -33,10 +33,10 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>PolicyForge — Policy of the Week</title>
-    <link>https://ms-gpo.vercel.app/weekly/</link>
+    <link>https://ossama-hashim.cv/tools/policyforge/weekly/</link>
     <description>One high-impact Windows security baseline policy every week from PolicyForge.</description>
     <language>en-us</language>
-    <atom:link href="https://ms-gpo.vercel.app/weekly/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://ossama-hashim.cv/tools/policyforge/weekly/feed.xml" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>
