@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/status-active-success?style=flat-square" alt="Active"/>
   <img src="https://img.shields.io/badge/MITRE%20ATT%26CK-mapped-red?style=flat-square" alt="MITRE"/>
   <img src="https://img.shields.io/badge/schema-v1.0-purple?style=flat-square" alt="Schema v1.0"/>
-  <a href="https://ms-gpo.vercel.app"><img src="https://img.shields.io/badge/Web%20UI-live-brightgreen?style=flat-square" alt="Web UI Live"/></a>
+  <a href="https://ossama-hashim.cv/tools/policyforge/"><img src="https://img.shields.io/badge/Web%20UI-live-brightgreen?style=flat-square" alt="Web UI Live"/></a>
 </p>
 
 ---
@@ -33,7 +33,7 @@ PolicyForge is an open-source intelligence platform for **Microsoft Group Policy
 
 **PolicyForge is not documentation. It is infrastructure for IT decision-making.**
 
-> 🌐 **Live Web UI:** [ms-gpo.vercel.app](https://ms-gpo.vercel.app) — Search policies, filter by risk level & category, view MITRE ATT&CK mappings, registry paths, PowerShell commands, and Intune OMA-URIs in one place.
+> 🌐 **Live Web UI:** [PolicyForge](https://ossama-hashim.cv/tools/policyforge/) — Search policies, filter by risk level & category, view MITRE ATT&CK mappings, registry paths, PowerShell commands, and Intune OMA-URIs in one place.
 
 <p align="center">
   <img src="assets/policyforge-demo.gif" alt="PolicyForge Demo — Policy Search, Baseline Exporter & Windows Audit Tool" width="900"/>
@@ -58,7 +58,7 @@ PolicyForge is an open-source intelligence platform for **Microsoft Group Policy
 | Red team evasion research (MITRE-mapped) | ✅ Live |
 | Microsoft Edge security policies (EDGE-001→013) | ✅ Live |
 | Microsoft Office macro security policies (OFFICE-001→005) | ✅ Live |
-| **Web UI policy search dashboard** | ✅ **Live — [ms-gpo.vercel.app](https://ms-gpo.vercel.app)** |
+| **Web UI policy search dashboard** | ✅ **Live — [PolicyForge](https://ossama-hashim.cv/tools/policyforge/)** |
 | AI policy recommendation engine | 🔜 Phase 4 |
 
 ---
@@ -82,7 +82,7 @@ PolicyForge is an open-source intelligence platform for **Microsoft Group Policy
    └── Post-deployment verification scripts
 
 ✅ Phase 3 — Web UI (Complete)
-   ├── Next.js search dashboard → https://ms-gpo.vercel.app
+   ├── Next.js search dashboard → https://ossama-hashim.cv/tools/policyforge/
    ├── Filter by: category (Defender, Edge, Office, Network, Privacy, Security)
    ├── Filter by: risk level (Critical, High, Medium, Low)
    ├── Real-time search across policies, registry, MITRE, OMA-URI
@@ -146,7 +146,7 @@ PolicyForge/
 │   └── policy-diff/          # Windows version diff tracker
 │
 ├── 📁 dashboards/
-│   └── web-ui/               # Phase 3 — Next.js (Live: ms-gpo.vercel.app)
+│   └── web-ui/               # Phase 3 — Next.js (Live at ossama-hashim.cv/tools/policyforge/)
 │
 ├── README.md
 ├── CONTRIBUTING.md
@@ -190,7 +190,7 @@ PolicyForge/
 | Windows Privacy | 3 | `policies/windows/privacy/` |
 | **Total** | **232** | |
 
-> **Coverage summary:** **232** policies total · **62** with direct Intune OMA-URI mappings · **123** policies (**249** registry & read-only secedit checks) audited automatically by the [Windows Audit Tool](https://ms-gpo.vercel.app/tool/).
+> **Coverage summary:** **232** policies total · **62** with direct Intune OMA-URI mappings · **123** policies (**249** registry & read-only secedit checks) audited automatically by the [Windows Audit Tool](https://ossama-hashim.cv/tools/policyforge/tool/).
 <!-- POLICY_INDEX:END -->
 
 ---
@@ -208,7 +208,7 @@ PolicyForge/
 | Find policies deprecated in Windows 11 | `automation/policy-diff/policy_diff.py` |
 | Optimize a gaming PC via GPO | `templates/gaming-optimization/` |
 | Validate hardening post-deployment | `templates/enterprise-hardening/verify.ps1` |
-| **Search & explore all policies visually** | **[ms-gpo.vercel.app](https://ms-gpo.vercel.app)** |
+| **Search & explore all policies visually** | **[PolicyForge](https://ossama-hashim.cv/tools/policyforge/)** |
 
 ---
 
@@ -216,7 +216,7 @@ PolicyForge/
 
 ### Explore Policies via Web UI
 
-Visit **[ms-gpo.vercel.app](https://ms-gpo.vercel.app)** to search all policies by name, registry path, MITRE technique, or OMA-URI. Filter by category and risk level instantly — no setup required.
+Visit **[PolicyForge](https://ossama-hashim.cv/tools/policyforge/)** to search all policies by name, registry path, MITRE technique, or OMA-URI. Filter by category and risk level instantly — no setup required.
 
 ### Explore a Policy (CLI)
 
@@ -281,18 +281,18 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 <p align="center">
   Made with ❤️ by the PolicyForge community<br/>
-  <a href="https://ms-gpo.vercel.app">🌐 Try the Live Web UI</a> &nbsp;·&nbsp;
+  <a href="https://ossama-hashim.cv/tools/policyforge/">🌐 Try the Live Web UI</a> &nbsp;·&nbsp;
   <a href="https://github.com/SamoTech/PolicyForge">⭐ Star this repo if it helps you</a>
 </p>
 
 ## Windows Audit Tool
 
-Read-only PowerShell check of your PC against **55 policies (106 registry checks)** out of 207 documented policies (score + Desktop HTML/CSV report) — see the [Windows Audit Tool page](https://ms-gpo.vercel.app/tool/) for SHA256 verification and download instructions:
+Read-only PowerShell check of your PC against the **checks listed in the current coverage summary** (score + Desktop HTML/CSV report) — see the [Windows Audit Tool page](https://ossama-hashim.cv/tools/policyforge/tool/) for SHA256 verification and download instructions:
 
 ```powershell
 # Download, inspect, then run (recommended):
-Invoke-WebRequest -Uri https://ms-gpo.vercel.app/downloads/PolicyForge-Audit.ps1 -OutFile .\PolicyForge-Audit.ps1
+Invoke-WebRequest -Uri https://ossama-hashim.cv/tools/policyforge/downloads/PolicyForge-Audit.ps1 -OutFile .\PolicyForge-Audit.ps1
 powershell -ExecutionPolicy Bypass -File .\PolicyForge-Audit.ps1
 ```
 
-Also see the [guide](https://ms-gpo.vercel.app/guide/), [FAQ](https://ms-gpo.vercel.app/faq/) and the author's portfolio: https://ossama-hashim.web.app
+Also see the [guide](https://ossama-hashim.cv/tools/policyforge/guide/), [FAQ](https://ossama-hashim.cv/tools/policyforge/faq/) and the author's portfolio: https://ossama-hashim.cv

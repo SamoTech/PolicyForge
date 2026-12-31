@@ -12,7 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(REPO_ROOT, 'dashboards', 'web-ui', 'out');
-const SITE = 'https://ms-gpo.vercel.app';
+const SITE = 'https://ossama-hashim.cv/tools/policyforge';
 
 const errors = [];
 
@@ -142,7 +142,7 @@ for (const file of htmlFiles) {
   if (!/<meta[^>]+name="description"[^>]+content="[^"]+"/i.test(html)) {
     fail(`${relFile}: missing <meta name="description">`);
   }
-  if (!/<link[^>]+rel="canonical"[^>]+href="https:\/\/ms-gpo\.vercel\.app\/[^"]*"/i.test(html)) {
+  if (!/<link[^>]+rel="canonical"[^>]+href="https:\/\/ossama-hashim\.cv\/tools\/policyforge\/[^"]*"/i.test(html)) {
     fail(`${relFile}: missing canonical <link>`);
   }
 

@@ -70,7 +70,7 @@ export default async function ArabicPolicyDetailPage({
     author: {
       '@type': 'Person',
       name: 'Ossama Hashim',
-      url: 'https://ossama-hashim.web.app',
+      url: 'https://ossama-hashim.cv',
     },
     publisher: {
       '@type': 'Organization',

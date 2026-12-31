@@ -30,7 +30,7 @@ export async function GET() {
   const lines = [
     '# PolicyForge',
     '',
-    `> PolicyForge is a free, open-source (MIT) Windows security policy intelligence library and read-only audit toolkit for Windows 10, Windows 11, Windows Server, Microsoft Edge, Microsoft Defender, and Microsoft Office. Maintained by Ossama Hashim (https://ossama-hashim.web.app). Independent open-source project; not affiliated with Microsoft.`,
+    `> PolicyForge is a free, open-source (MIT) Windows security policy intelligence library and read-only audit toolkit for Windows 10, Windows 11, Windows Server, Microsoft Edge, Microsoft Defender, and Microsoft Office. Maintained by Ossama Hashim (https://ossama-hashim.cv). Independent open-source project; not affiliated with Microsoft.`,
     '',
     '## Key Verified Facts',
     `- Total documented policies: ${policies.length} across ${categories.length} categories (${riskCounts.Critical} Critical, ${riskCounts.High} High, ${riskCounts.Medium} Medium, ${riskCounts.Low} Low)`,

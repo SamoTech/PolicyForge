@@ -49,7 +49,7 @@ export default async function ToolPage() {
     author: {
       '@type': 'Person',
       name: 'Ossama Hashim',
-      url: 'https://ossama-hashim.web.app',
+      url: 'https://ossama-hashim.cv',
     },
     description: `Strictly read-only PowerShell security audit script checking ${policyCount} Windows policies (${checks.length} automated registry and read-only secedit checks) offline with SHA-256 verification.`,
   };
