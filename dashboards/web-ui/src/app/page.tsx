@@ -97,8 +97,8 @@ export default async function Home() {
         creator: {
           '@type': 'Person',
           name: 'Ossama Hashim',
-          url: 'https://ossama-hashim.web.app',
-          sameAs: ['https://github.com/SamoTech/PolicyForge', 'https://ossama-hashim.web.app'],
+          url: 'https://ossama-hashim.cv',
+          sameAs: ['https://github.com/SamoTech/PolicyForge', 'https://ossama-hashim.cv'],
         },
         distribution: [
           {

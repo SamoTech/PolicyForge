@@ -121,7 +121,7 @@ const rows = [
 ];
 
 const summaryLine =
-  `> **Coverage summary:** **${totalFiles}** policies total · **${omaCount}** with direct Intune OMA-URI mappings · **${auditPolicyCount}** policies (**${auditChecks.length}** registry & read-only secedit checks) audited automatically by the [Windows Audit Tool](https://ms-gpo.vercel.app/tool/).`;
+  `> **Coverage summary:** **${totalFiles}** policies total · **${omaCount}** with direct Intune OMA-URI mappings · **${auditPolicyCount}** policies (**${auditChecks.length}** registry & read-only secedit checks) audited automatically by the [Windows Audit Tool](https://ossama-hashim.cv/tools/policyforge/tool/).`;
 
 const generatedBlock = `<!-- POLICY_INDEX:START -->\n${rows.join('\n')}\n\n${summaryLine}\n<!-- POLICY_INDEX:END -->`;
 

@@ -23,7 +23,7 @@ Offline-ready Windows security hardening bundle: enterprise GPO deployment/rollb
 
 Harden Windows 10, Windows 11, and Windows Server fleets without starting from scratch.
 
-This starter pack bundles the essential ready-to-use files from **PolicyForge** (https://ms-gpo.vercel.app), an open-source library of 232 documented Windows security policies, into one lightweight offline zip archive.
+This starter pack bundles the essential ready-to-use files from **PolicyForge** (https://ossama-hashim.cv/tools/policyforge/), an open-source library of 232 documented Windows security policies, into one lightweight offline zip archive.
 
 ### What's inside (`policyforge-starter-pack.zip`)
 - **`PolicyForge-Audit.ps1` (v1.3.0) + `.sha256` checksum** — Strictly read-only PowerShell audit script covering 123 policies (249 registry & read-only secedit checks). Generates a Desktop HTML report and CSV in ~10 seconds without modifying your system.
@@ -35,7 +35,7 @@ This starter pack bundles the essential ready-to-use files from **PolicyForge** 
 Every file in this pack is **MIT-licensed** and publicly available for free on GitHub (https://github.com/SamoTech/PolicyForge). You can enter **$0** to download immediately, or leave an optional tip to support ongoing updates and new policy mappings.
 
 ### Need hands-on help on your fleet?
-Remote Windows hardening and Group Policy consulting is available directly from the author, **Ossama Hashim** (https://ossama-hashim.web.app):
+Remote Windows hardening and Group Policy consulting is available directly from the author, **Ossama Hashim** (https://ossama-hashim.cv):
 - Email: `ossam.hashim@gmail.com`
 - Rate: **500 EGP** (Egypt) · **$25 USD** (international)
 

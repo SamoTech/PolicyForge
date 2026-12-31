@@ -103,7 +103,7 @@ fs.copyFileSync(path.join(REPO_ROOT, 'LICENSE'), path.join(packRoot, 'LICENSE'))
 const checklistLines = [
   '# PolicyForge — Windows Hardening Checklist',
   '',
-  'Generated directly from the open-source PolicyForge library (`https://ms-gpo.vercel.app`).',
+  'Generated directly from the open-source PolicyForge library (`https://ossama-hashim.cv/tools/policyforge/`).',
   'Always test in a pilot OU/ring before deploying fleet-wide. Not affiliated with Microsoft.',
   '',
   '## Rollout Workflow',
@@ -113,7 +113,7 @@ const checklistLines = [
   '   ```powershell',
   '   powershell -ExecutionPolicy Bypass -File .\\PolicyForge-Audit.ps1',
   '   ```',
-  '3. **Review gaps** using the Desktop HTML/CSV report or upload the CSV / `.reg` / `gpresult /h` export to `https://ms-gpo.vercel.app/compare/` (runs 100% in your browser, nothing uploaded) to generate a 1-page PDF hardening summary.',
+  '3. **Review gaps** using the Desktop HTML/CSV report or upload the CSV / `.reg` / `gpresult /h` export to `https://ossama-hashim.cv/tools/policyforge/compare/` (runs 100% in your browser, nothing uploaded) to generate a 1-page PDF hardening summary.',
   '4. **Pilot the enterprise template** in `enterprise-hardening/` on a non-production test ring before broad rollout.',
   '5. **Re-run `PolicyForge-Audit.ps1`** to verify compliance score improvement.',
   '',
@@ -123,7 +123,7 @@ const checklistLines = [
   '| :---: | :--- | :--- | :--- | :--- |',
   ...criticalPolicies.map(
     (p) =>
-      `| [ ] | \`${p.id}\` | ${p.name.replace(/\|/g, '\\|')} | ${p.category} | https://ms-gpo.vercel.app/policies/${encodeURIComponent(p.id)}/ |`,
+      `| [ ] | \`${p.id}\` | ${p.name.replace(/\|/g, '\\|')} | ${p.category} | https://ossama-hashim.cv/tools/policyforge/policies/${encodeURIComponent(p.id)}/ |`,
   ),
   '',
   `## Priority 2 — High-Impact Policies (${highPolicies.length})`,
@@ -132,7 +132,7 @@ const checklistLines = [
   '| :---: | :--- | :--- | :--- | :--- |',
   ...highPolicies.map(
     (p) =>
-      `| [ ] | \`${p.id}\` | ${p.name.replace(/\|/g, '\\|')} | ${p.category} | https://ms-gpo.vercel.app/policies/${encodeURIComponent(p.id)}/ |`,
+      `| [ ] | \`${p.id}\` | ${p.name.replace(/\|/g, '\\|')} | ${p.category} | https://ossama-hashim.cv/tools/policyforge/policies/${encodeURIComponent(p.id)}/ |`,
   ),
   '',
 ];
@@ -173,9 +173,9 @@ const readmeLines = [
   '',
   'A compact, offline-ready bundle containing the PolicyForge Enterprise Hardening template, a prioritized Critical/High hardening checklist, and the read-only PowerShell audit script.',
   '',
-  '- **Web Library & Tools:** https://ms-gpo.vercel.app',
+  '- **Web Library & Tools:** https://ossama-hashim.cv/tools/policyforge/',
   '- **Source Repository:** https://github.com/SamoTech/PolicyForge',
-  '- **Author:** Ossama Hashim (https://ossama-hashim.web.app)',
+  '- **Author:** Ossama Hashim (https://ossama-hashim.cv)',
   '- **Remote Hardening Support:** ossam.hashim@gmail.com (500 EGP Egypt · $25 USD international)',
   '- **Disclaimer:** Independent open-source project. Not affiliated with Microsoft.',
   '',
