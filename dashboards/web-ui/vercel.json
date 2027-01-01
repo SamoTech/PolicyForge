@@ -4,7 +4,9 @@
   "installCommand": "npm install",
   "git": {
     "deploymentEnabled": {
-      "dependabot/**": false
+      "dependabot/**": false,
+      "main": false,
+      "governance/**": false
     }
   },
   "redirects": [
