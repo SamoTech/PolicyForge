@@ -296,3 +296,8 @@ powershell -ExecutionPolicy Bypass -File .\PolicyForge-Audit.ps1
 ```
 
 Also see the [guide](https://ossama-hashim.cv/tools/policyforge/guide/), [FAQ](https://ossama-hashim.cv/tools/policyforge/faq/) and the author's portfolio: https://ossama-hashim.cv
+
+
+## Hub integration
+
+[Integration](HUB-INTEGRATION.md) · [Deployment](DEPLOYMENT.md) · [Recovery](RECOVERY.md)
