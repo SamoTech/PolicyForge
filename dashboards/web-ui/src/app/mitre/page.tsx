@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import SiteChrome from '@/components/SiteChrome';
 import MitreClient from '@/components/MitreClient';
 import { fetchAllPolicies } from '@/lib/github';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'MITRE ATT&CK® Defense Matrix — PolicyForge',
   description:
     'Map Windows Group Policy, Registry, and Intune hardening controls directly to MITRE ATT&CK Enterprise tactics and techniques, and load defenses into the Baseline Exporter in one click.',
+  openGraph: policyForgeOpenGraph('/mitre/'),
   alternates: { canonical: '/mitre/' },
 };
 

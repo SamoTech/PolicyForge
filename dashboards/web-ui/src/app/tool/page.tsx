@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import SiteChrome from '@/components/SiteChrome';
 import CopyBlock from '@/components/CopyBlock';
 import ConsultingCta from '@/components/ConsultingCta';
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
   title: 'Windows Audit Tool (PolicyForge-Audit.ps1) — PolicyForge',
   description:
     'Free, strictly read-only PowerShell security audit script checking 123+ Windows policies (249 registry & read-only secedit checks). Verify SHA-256 or install from PowerShell Gallery.',
+  openGraph: policyForgeOpenGraph('/tool/'),
   alternates: { canonical: '/tool/' },
 };
 

@@ -146,6 +146,13 @@ for (const file of htmlFiles) {
     fail(`${relFile}: missing canonical <link>`);
   }
 
+  // Every indexable route must advertise its own canonical URL when shared.
+  const canonical = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1];
+  const ogUrls = [...html.matchAll(/<meta[^>]+property="og:url"[^>]+content="([^"]+)"/gi)].map((m) => m[1]);
+  if (canonical && (ogUrls.length !== 1 || ogUrls[0] !== canonical)) {
+    fail(`${relFile}: expected exactly one og:url matching canonical (${canonical}); got ${ogUrls.join(', ') || 'none'}`);
+  }
+
   for (const m of html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     jsonLdBlocks++;
     try {

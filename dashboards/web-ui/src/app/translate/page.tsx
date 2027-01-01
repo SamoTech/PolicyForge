@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import SiteChrome from '@/components/SiteChrome';
 import TranslateClient from '@/components/TranslateClient';
 import { fetchAllPolicies } from '@/lib/github';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'GPO to Intune Translator (OMA-URI) — PolicyForge',
   description:
     'Translate Windows Group Policy settings and registry paths into Microsoft Intune CSP OMA-URIs, value types, and copyable Custom Configuration Profile JSON.',
+  openGraph: policyForgeOpenGraph('/translate/'),
   alternates: { canonical: '/translate/' },
 };
 

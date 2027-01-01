@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ArabicChrome from '@/components/ArabicChrome';
@@ -30,6 +31,7 @@ export async function generateMetadata({
   return {
     title: `${entry.policy.id}: ${entry.translation.titleAr} — PolicyForge بالعربي`,
     description: entry.translation.summaryAr,
+    openGraph: policyForgeOpenGraph(canonical),
     alternates: {
       canonical,
       languages: {

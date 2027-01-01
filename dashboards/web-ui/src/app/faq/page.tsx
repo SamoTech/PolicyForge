@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import SiteChrome from '@/components/SiteChrome';
 import { fetchAllPolicies } from '@/lib/github';
 import { extractAuditChecks } from '@/lib/audit';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'FAQ — PolicyForge',
   description:
     'Common questions about PolicyForge: Windows audit safety, GPO to Intune OMA-URI conversion, safe PowerShell rollback, CIS/DISA STIG/MITRE ATT&CK coverage, and MIT licensing.',
+  openGraph: policyForgeOpenGraph('/faq/'),
   alternates: { canonical: '/faq/' },
 };
 

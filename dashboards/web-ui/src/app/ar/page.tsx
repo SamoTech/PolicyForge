@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import Link from 'next/link';
 import ArabicChrome from '@/components/ArabicChrome';
 import { fetchAllPolicies } from '@/lib/github';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'مكتبة سياسات أمان Windows بالعربي — PolicyForge',
   description:
     'أهم 20 سياسة أمان حرجة (Critical) لأنظمة Windows وActive Directory وIntune باللغة العربية، مع حفظ جميع مسارات Registry وأوامر PowerShell وقيم OMA-URI بالإنجليزية.',
+  openGraph: policyForgeOpenGraph('/ar/'),
   alternates: {
     canonical: '/ar/',
     languages: {

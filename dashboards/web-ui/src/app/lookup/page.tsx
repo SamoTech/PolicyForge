@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import SiteChrome from '@/components/SiteChrome';
 import LookupClient from '@/components/LookupClient';
 import { fetchAllPolicies } from '@/lib/github';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Reverse Registry & GPO Lookup — PolicyForge',
   description:
     'Paste any Windows registry path, value name, Group Policy path, or Intune OMA-URI to see what policy controls it, its risk level, and recommended value.',
+  openGraph: policyForgeOpenGraph('/lookup/'),
   alternates: { canonical: '/lookup/' },
 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import Link from 'next/link';
 import SiteChrome from '@/components/SiteChrome';
 
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
   title: 'How to Harden Windows with PolicyForge — Deployment Guide',
   description:
     'Step-by-step Windows hardening guide: audit a PC read-only, build a baseline, pilot with -WhatIf rollback safety, and deploy via PowerShell, .reg, LGPO.exe, Group Policy, or Intune.',
+  openGraph: policyForgeOpenGraph('/guide/'),
   alternates: { canonical: '/guide/' },
 };
 

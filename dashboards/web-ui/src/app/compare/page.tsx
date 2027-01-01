@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import SiteChrome from '@/components/SiteChrome';
 import CompareClient from '@/components/CompareClient';
 import { fetchAllPolicies } from '@/lib/github';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Browser Baseline Config Diff — PolicyForge',
   description:
     'Drop a Windows .reg export, gpresult /h HTML report, or PolicyForge-Audit CSV to diff your configuration against PolicyForge baselines locally in your browser. Nothing is uploaded.',
+  openGraph: policyForgeOpenGraph('/compare/'),
   alternates: { canonical: '/compare/' },
 };
 

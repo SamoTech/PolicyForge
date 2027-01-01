@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import Link from 'next/link';
 import SiteChrome, { PORTFOLIO_URL, REPO_URL } from '@/components/SiteChrome';
 
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
   title: 'About — PolicyForge',
   description:
     'Why PolicyForge exists, how it helps Windows and Active Directory admins harden fleets, and who builds it.',
+  openGraph: policyForgeOpenGraph('/about/'),
   alternates: { canonical: '/about/' },
 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import SiteChrome from '@/components/SiteChrome';
 import ComplianceClient from '@/components/ComplianceClient';
 import { fetchAllPolicies } from '@/lib/github';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Compliance Frameworks (CIS, DISA STIG, NIST, Essential Eight) — PolicyForge',
   description:
     'Browse Windows security policies mapped to CIS Benchmarks, DISA STIG, Microsoft Security Baselines, NIST SP 800-53/800-171, ACSC Essential Eight, PCI-DSS, and HIPAA.',
+  openGraph: policyForgeOpenGraph('/compliance/'),
   alternates: { canonical: '/compliance/' },
 };
 

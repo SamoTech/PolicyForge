@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { policyForgeOpenGraph } from '@/lib/open-graph';
 import Link from 'next/link';
 import SiteChrome from '@/components/SiteChrome';
 import RiskBadge from '@/components/RiskBadge';
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   title: 'Policy of the Week — PolicyForge',
   description:
     'One high-impact Windows security policy every week: why it matters now, registry/GPO details, and direct links to enforce and verify.',
+  openGraph: policyForgeOpenGraph('/weekly/'),
   alternates: {
     canonical: '/weekly/',
     types: {
