@@ -78,6 +78,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="alternate" type="text/plain" href="https://ossama-hashim.cv/tools/policyforge/llms.txt" title="PolicyForge LLM Context (llms.txt)" />
         <link rel="alternate" type="application/rss+xml" href="https://ossama-hashim.cv/tools/policyforge/weekly/feed.xml" title="PolicyForge — Policy of the Week RSS" />
         <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT }} />
+        <script dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;if(!window.__ohConsentDefault){window.__ohConsentDefault=1;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',true);try{if(localStorage.getItem('oh.hub.analytics.v1')==='yes')gtag('consent','update',{analytics_storage:'granted'});}catch(e){}}gtag('js',new Date());gtag('config','G-4SYTE8M64E',{allow_google_signals:false,allow_ad_personalization_signals:false});` }} />
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-4SYTE8M64E" />
       </head>
       <body>
         {children}
