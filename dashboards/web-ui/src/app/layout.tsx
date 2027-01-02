@@ -48,12 +48,12 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: '/favicon.svg',
+    icon: '/tools/policyforge/favicon.svg',
   },
 };
 
 const COLOR_SCHEME_INIT = `try{var v=localStorage.getItem('color-scheme');document.querySelector('meta[name="color-scheme"]').content=v==='light'||v==='dark'?v:'light dark';}catch(e){}`;
-const CANONICAL_REDIRECT = `if(location.hostname==='ms-gpo.vercel.app'){var p=location.pathname==='/'?'':location.pathname;location.replace('https://ossama-hashim.cv/tools/policyforge'+p+location.search+location.hash);}`;
+const CANONICAL_REDIRECT = `if(location.hostname==='ms-gpo.vercel.app'){var p=location.pathname.replace(/^\\/tools\\/policyforge(?=\\/|$)/,'');if(p==='/')p='';location.replace('https://ossama-hashim.cv/tools/policyforge'+p+location.search+location.hash);}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

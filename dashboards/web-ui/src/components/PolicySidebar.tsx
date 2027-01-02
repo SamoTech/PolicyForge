@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { RISK_LEVELS, type RiskLevel } from '@/lib/policy-types';
 import { RISK_DOT_COLOR } from './RiskBadge';
 import { ShieldCheck, X } from 'lucide-react';
@@ -136,14 +137,14 @@ export default function PolicySidebar({
         <section className="pf-sidebar-tools">
           <h2 className="pf-nav-heading">Tools &amp; Pages</h2>
           <div className="pf-nav-list">
-            <a className="pf-nav-item" href="/lookup/">Registry Lookup</a>
-            <a className="pf-nav-item" href="/translate/">Intune Translator</a>
-            <a className="pf-nav-item" href="/compare/">Config Compare</a>
-            <a className="pf-nav-item" href="/compliance/">Compliance Matrix</a>
-            <a className="pf-nav-item" href="/mitre/">MITRE ATT&amp;CK Matrix</a>
-            <a className="pf-nav-item" href="/weekly/">Policy of the Week</a>
-            <a className="pf-nav-item" href="/tool/">Windows Audit Tool</a>
-            <a className="pf-nav-item" href="/ar/" lang="ar">المكتبة العربية (عربي)</a>
+            <Link className="pf-nav-item" href="/lookup/">Registry Lookup</Link>
+            <Link className="pf-nav-item" href="/translate/">Intune Translator</Link>
+            <Link className="pf-nav-item" href="/compare/">Config Compare</Link>
+            <Link className="pf-nav-item" href="/compliance/">Compliance Matrix</Link>
+            <Link className="pf-nav-item" href="/mitre/">MITRE ATT&amp;CK Matrix</Link>
+            <Link className="pf-nav-item" href="/weekly/">Policy of the Week</Link>
+            <Link className="pf-nav-item" href="/tool/">Windows Audit Tool</Link>
+            <Link className="pf-nav-item" href="/ar/" lang="ar">المكتبة العربية (عربي)</Link>
           </div>
         </section>
       </aside>
