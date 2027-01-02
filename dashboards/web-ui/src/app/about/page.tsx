@@ -43,7 +43,7 @@ export default function AboutPage() {
       </section>
       <section>
         <h2>Who builds it</h2>
-        <p>PolicyForge is created and maintained by <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">Ossama Hashim</a>. See more projects at <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">ossama-hashim.web.app</a>.</p>
+        <p>PolicyForge is created and maintained by <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">Ossama Hashim</a>. See more projects at <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">ossama-hashim.cv</a>.</p>
         <p><a className="pf-btn" href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">View portfolio</a>{' '}
         <a className="pf-btn" href={REPO_URL} target="_blank" rel="noopener noreferrer">Star on GitHub</a></p>
       </section>

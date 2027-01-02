@@ -206,7 +206,7 @@ export function generateOnePagePdfBytes(result: CompareResult): Uint8Array {
     120,
   );
   drawText(
-    'Ossama Hashim  |  Email: ossam.hashim@gmail.com  |  Portfolio: https://ossama-hashim.cv',
+    'Ossama Hashim  |  Email: contact@ossama-hashim.cv  |  Portfolio: https://ossama-hashim.cv',
     MARGIN,
     footerY - 8,
     8,
