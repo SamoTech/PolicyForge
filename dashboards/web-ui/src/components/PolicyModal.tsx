@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Check, Copy, ExternalLink, Link2, Plus, X } from 'lucide-react';
 import {
   hasDirectOmaUri,
@@ -300,7 +301,7 @@ export default function PolicyModal({
             {copiedKey === 'link' ? <Check size={13} /> : <Link2 size={13} />}
             {copiedKey === 'link' ? 'Link Copied' : 'Copy Link'}
           </button>
-          <a
+          <Link
             href={policyPagePath}
             target="_blank"
             rel="noopener noreferrer"
@@ -309,7 +310,7 @@ export default function PolicyModal({
           >
             Open Page
             <ExternalLink size={12} strokeWidth={2} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
 
         <a

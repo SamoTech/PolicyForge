@@ -49,7 +49,7 @@ export default async function WeeklyPage() {
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 18 }}>
-        <a className="pf-btn pf-btn-sm" href="/weekly/feed.xml">
+        <a className="pf-btn pf-btn-sm" href="/tools/policyforge/weekly/feed.xml">
           Subscribe via RSS (feed.xml)
         </a>
         <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>

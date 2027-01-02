@@ -73,7 +73,7 @@ export default async function ToolPage() {
         <h2>1. Download, verify, and read it first (recommended)</h2>
         <p>Download the plain-text PowerShell script, check its SHA-256 hash, inspect the code, then run it locally:</p>
         <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <a className="pf-btn" href="/downloads/PolicyForge-Audit.ps1" download="PolicyForge-Audit.ps1">
+          <a className="pf-btn" href="/tools/policyforge/downloads/PolicyForge-Audit.ps1" download="PolicyForge-Audit.ps1">
             Download PolicyForge-Audit.ps1
           </a>
           <a

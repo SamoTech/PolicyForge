@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import type Fuse from 'fuse.js';
 import { PackageCheck, Search, X } from 'lucide-react';
 import {
@@ -92,7 +93,7 @@ export default function Dashboard({ initialCards, initialStats }: DashboardProps
   // Fetch full 207-policy JSON after first paint so initial HTML stays < 150 KB
   useEffect(() => {
     let cancelled = false;
-    fetch('/data/policies.json')
+    fetch('/tools/policyforge/data/policies.json')
       .then((res) => (res.ok ? res.json() : null))
       .then((data: Policy[] | null) => {
         if (!cancelled && Array.isArray(data) && data.length > 0) {
@@ -488,9 +489,9 @@ export default function Dashboard({ initialCards, initialStats }: DashboardProps
                 ) : (
                   <>
                     {totalCount} policies documented —{' '}
-                    <a href="/tool/" style={{ color: 'var(--primary-text)', fontWeight: 500 }}>
+                    <Link href="/tool/" style={{ color: 'var(--primary-text)', fontWeight: 500 }}>
                       the free Windows audit checks {initialStats.auditPolicyCount} of them automatically
-                    </a>
+                    </Link>
                     .
                   </>
                 )}
