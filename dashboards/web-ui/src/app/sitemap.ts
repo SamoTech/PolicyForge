@@ -23,6 +23,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: slug === 'weekly' ? ('weekly' as const) : ('monthly' as const),
       priority: slug === 'tool' || slug === 'lookup' || slug === 'translate' || slug === 'compare' || slug === 'compliance' || slug === 'mitre' || slug === 'weekly' || slug === 'ar' ? 0.9 : 0.6,
     })),
+    {
+      url: `${SITE}/guides/windows-11-26h2-intune-baseline/`,
+      lastModified: new Date('2027-01-02T00:00:00Z'),
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
+      url: `${SITE}/ar/windows-hardening-guide/`,
+      lastModified: new Date('2027-01-02T00:00:00Z'),
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
   ];
 
   const policyPages: MetadataRoute.Sitemap = policies.map((p) => ({

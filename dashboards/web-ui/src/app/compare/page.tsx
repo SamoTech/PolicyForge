@@ -21,15 +21,21 @@ export default async function ComparePage() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebApplication',
+        '@type': 'SoftwareApplication',
         name: 'PolicyForge Browser Baseline Config Diff & PDF Reporter',
         applicationCategory: 'SecurityApplication',
-        operatingSystem: 'All',
+        operatingSystem: 'Windows 10, Windows 11 (24H2-26H2), Windows Server, Web Browser',
         url: 'https://ossama-hashim.cv/tools/policyforge/compare/',
+        license: 'https://github.com/SamoTech/PolicyForge/blob/main/LICENSE',
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        author: {
+          '@type': 'Person',
+          name: 'Ossama Hashim',
+          url: 'https://ossama-hashim.cv',
+        },
         description:
-          'Compare a Windows .reg export, gpresult /h HTML report, or PolicyForge Audit CSV against security baselines 100% locally in the browser and generate a 1-page PDF hardening report.',
+          'Compare a Windows .reg export, gpresult /h HTML report, or PolicyForge Offline Read-Only Audit CSV against Windows 11 (24H2–26H2) & Server security baselines 100% locally in the browser and generate a 1-page PDF hardening report.',
       },
       {
         '@type': 'BreadcrumbList',

@@ -48,6 +48,14 @@ export default function SiteChrome({
               60 Free Claude Skills Book
             </a>{' '}
             ·{' '}
+            <a href="https://ossama-hashim.cv/tools/repo-registry/">
+              RepoSource Registry
+            </a>{' '}
+            ·{' '}
+            <a href="https://ossama-hashim.cv/tools/radio/">
+              Radio Atlas
+            </a>{' '}
+            ·{' '}
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
               Open source (MIT)
             </a>{' '}
