@@ -34,10 +34,10 @@ export default async function ToolPage() {
   const softwareJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'PolicyForge Audit for Windows',
-    alternateName: 'PolicyForge-Audit',
+    name: 'PolicyForge Offline Read-Only Audit for Windows',
+    alternateName: 'PolicyForge-Audit.ps1',
     applicationCategory: 'SecurityApplication',
-    operatingSystem: 'Windows 10, Windows 11, Windows Server',
+    operatingSystem: 'Windows 10, Windows 11 (24H2-26H2), Windows Server',
     softwareVersion: AUDIT_TOOL_VERSION,
     url: 'https://ossama-hashim.cv/tools/policyforge/tool/',
     downloadUrl: url,
@@ -53,7 +53,7 @@ export default async function ToolPage() {
       name: 'Ossama Hashim',
       url: 'https://ossama-hashim.cv',
     },
-    description: `Strictly read-only PowerShell security audit script checking ${policyCount} Windows policies (${checks.length} automated registry and read-only secedit checks) offline with SHA-256 verification.`,
+    description: `Free Offline Read-Only Audit PowerShell script for Windows 11 (24H2–26H2) & Server checking ${policyCount} security policies (${checks.length} automated registry and read-only secedit checks) with SHA-256 verification.`,
   };
 
   return (

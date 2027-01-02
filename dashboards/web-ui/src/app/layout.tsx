@@ -24,15 +24,15 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://ossama-hashim.cv/tools/policyforge'),
-  title: 'PolicyForge — Windows Security Policy Intelligence',
+  title: 'PolicyForge — Windows 11 (24H2–26H2) & Server Hardening, Intune OMA-URI & Offline Read-Only Audit',
   description:
-    'Search 232 Windows security baselines with Group Policy paths, registry keys, PowerShell scripts, Intune OMA-URIs, compliance mappings, and MITRE ATT&CK techniques. Export ready-to-run .ps1, .reg, LGPO.exe, rollback, and Intune CSV baselines.',
+    'Search 232+ Windows 11 (24H2–26H2) & Server security baselines with Group Policy paths, registry keys, PowerShell scripts, Intune OMA-URI mappings, MITRE ATT&CK tags, and an Offline Read-Only Audit tool.',
   openGraph: policyForgeOpenGraph('/'),
   twitter: {
     card: 'summary_large_image',
-    title: 'PolicyForge — Windows Security Policy Intelligence',
+    title: 'PolicyForge — Windows 11 (24H2–26H2) & Server Hardening & Intune OMA-URI',
     description:
-      'Search 232 Windows security baselines and export ready-to-run PowerShell, Registry, LGPO.exe, rollback, and Intune OMA-URI baselines.',
+      'Search 232+ Windows 11 (24H2–26H2) & Server security baselines, Intune OMA-URI mappings, and run an Offline Read-Only Audit.',
     images: ['/og-image.jpg'],
   },
   verification: { google: 'X1nxK0xQYEDawvMKfYbIV2WzUE-1vajOWhLT_SnAtGg' },

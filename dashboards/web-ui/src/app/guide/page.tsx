@@ -75,6 +75,23 @@ export default function GuidePage() {
           </ul>
         </li>
       </ol>
+      <section style={{ marginTop: 24 }}>
+        <h2>Deep-dive hardening guides</h2>
+        <ul>
+          <li>
+            <Link href="/guides/windows-11-26h2-intune-baseline/">
+              Windows 11 (24H2–26H2) &amp; Server Intune OMA-URI Baseline Guide
+            </Link>{' '}
+            — map GPOs to Intune CSPs, pilot with rollback safety, and verify with Offline Read-Only Audit.
+          </li>
+          <li>
+            <Link href="/ar/windows-hardening-guide/" lang="ar">
+              دليل تأمين Windows 11 وWindows Server بالعربي
+            </Link>{' '}
+            — Arabic RTL hardening workflow.
+          </li>
+        </ul>
+      </section>
       <p>Questions? See the <Link href="/faq/">FAQ</Link>.</p>
     </SiteChrome>
   );

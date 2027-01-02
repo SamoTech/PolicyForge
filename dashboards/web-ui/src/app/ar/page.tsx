@@ -32,7 +32,8 @@ export default async function ArabicIndexPage() {
       <div className="pf-staging-note" style={{ marginBottom: 20 }}>
         <strong>تغطية القسم العربي:</strong> يضم هذا القسم أهم {top20.length} سياسة ذات خطورة حرجة من أصل{' '}
         <span dir="ltr">{policies.length}</span> سياسة موثقة في{' '}
-        <Link href="/">المكتبة الإنجليزية الكاملة</Link>. يمكنك أيضاً فحص جهازك مجاناً عبر{' '}
+        <Link href="/">المكتبة الإنجليزية الكاملة</Link>. اقرأ أيضاً{' '}
+        <Link href="/ar/windows-hardening-guide/">دليل تأمين Windows 11 وWindows Server بالعربي</Link> أو افحص جهازك مجاناً عبر{' '}
         <Link href="/tool/">أداة الفحص لنظام Windows</Link> (للقراءة فقط).
       </div>
 

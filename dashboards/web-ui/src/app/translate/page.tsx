@@ -6,9 +6,9 @@ import { fetchAllPolicies } from '@/lib/github';
 import { buildTranslationRecords } from '@/lib/intune-translations';
 
 export const metadata: Metadata = {
-  title: 'GPO to Intune Translator (OMA-URI) — PolicyForge',
+  title: 'GPO to Intune OMA-URI Translator for Windows 11 (24H2–26H2) & Server — PolicyForge',
   description:
-    'Translate Windows Group Policy settings and registry paths into Microsoft Intune CSP OMA-URIs, value types, and copyable Custom Configuration Profile JSON.',
+    'Translate Windows 11 (24H2–26H2) & Server Group Policy settings and registry keys into Microsoft Intune OMA-URI CSP paths and Custom Profile JSON, paired with Offline Read-Only Audit verification.',
   openGraph: policyForgeOpenGraph('/translate/'),
   alternates: { canonical: '/translate/' },
 };

@@ -15,6 +15,9 @@ import {
 import Dashboard from '@/components/Dashboard';
 
 export const metadata: Metadata = {
+  title: 'PolicyForge — Windows 11 (24H2–26H2) & Server Hardening, Intune OMA-URI & Offline Read-Only Audit',
+  description:
+    'Open-source Windows 11 (24H2–26H2) & Server security baseline library with Group Policy, Registry, PowerShell, Intune OMA-URI mappings, MITRE ATT&CK coverage, and an Offline Read-Only Audit script.',
   alternates: {
     canonical: '/',
     languages: {
