@@ -176,7 +176,7 @@ const readmeLines = [
   '- **Web Library & Tools:** https://ossama-hashim.cv/tools/policyforge/',
   '- **Source Repository:** https://github.com/SamoTech/PolicyForge',
   '- **Author:** Ossama Hashim (https://ossama-hashim.cv)',
-  '- **Remote Hardening Support:** ossam.hashim@gmail.com (500 EGP Egypt · $25 USD international)',
+  '- **Remote Hardening Support:** support@ossama-hashim.cv (500 EGP Egypt · $25 USD international)',
   '- **Disclaimer:** Independent open-source project. Not affiliated with Microsoft.',
   '',
   '## Open-Source License Notice',
